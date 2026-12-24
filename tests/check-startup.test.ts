@@ -1,0 +1,96 @@
+import { afterAll, beforeEach, expect, it, vi } from "vitest";
+import { checkStartup, type Found } from "../daily-check/check-startup";
+import { pace } from "../daily-check/fetch-page";
+import { decideFacts } from "../src/lib/fact-rules";
+
+const today = "2026-12-24";
+let pages: Record<string, string | number | { to: string }>;
+let asked: string[];
+
+// Each test uses its own site name, because robots.txt is remembered for the whole run.
+beforeEach(() => {
+  pace.wait = 0;
+  asked = [];
+  vi.stubGlobal("fetch", async (url: URL) => {
+    asked.push(url.href);
+    const page = pages[url.href] ?? 404;
+    if (typeof page === "number") return new Response("", { status: page });
+    if (typeof page === "object") return new Response("", { status: 301, headers: { location: page.to } });
+    return new Response(page);
+  });
+});
+afterAll(() => vi.unstubAllGlobals());
+
+const post = (title: string, date: string, more = "") =>
+  `<title>${title} | Acme</title><script type="application/ld+json">{"datePublished":"${date}"}</script><main><h1>${title}</h1>${more}</main>`;
+const yc = (company: object) => `<div data-page='${JSON.stringify({ props: { company } })}'></div>`;
+const active = yc({ ycdc_status: "Active", founders: [{ full_name: "Ada One", founder_bio: "Building Acme" }] });
+const check = (website: string, saved = new Map<string, string>()) =>
+  checkStartup({ slug: "acme", name: "Acme", website, founders: ["Ada One", "Bo Two"] }, today, saved);
+const short = (found: Found[]) => found.map((f) => [f.type, f.founder, f.pageDate, f.dateDoubt ? "doubt" : "ok"]);
+
+it("follows the site to its blog and reads each post", async () => {
+  pages = {
+    "https://one.io/": { to: "https://www.one.ai/" },
+    "https://www.one.ai/": `<a href="/blog">Blog</a><a href="/pricing">Pricing</a>`,
+    "https://www.one.ai/blog": `<main><div><a href="/blog/new">New</a><i>17 Dec 2026</i></div><div><a href="/blog/old">Old</a><i>1 Nov 2026</i></div></main>`,
+    "https://www.one.ai/blog/new": post("New", "2026-12-17"),
+    "https://www.one.ai/blog/old": post("Old", "2026-11-01", "<p>By Ada One</p>"),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  const result = await check("https://one.io");
+  expect(result).toMatchObject({ siteRead: true, postsRead: 2, errors: [], broke: false });
+  expect(short(result.found)).toEqual([
+    ["company_activity", null, "2026-12-17", "ok"], ["company_activity", null, "2026-11-01", "ok"], ["founder_seen", "Ada One", "2026-11-01", "ok"],
+  ]);
+  const decisions = decideFacts(result.found, { founderLastSeen: {}, companyLastActive: "2026-12-01", changes: [] });
+  expect(decisions.map((d) => d.status)).toEqual(["used", "left_out", "used"]);
+});
+
+it("doubts dates that a site sets by itself", async () => {
+  const names = ["a", "b", "c", "d"];
+  pages = {
+    "https://two.ai/": names.map((n) => `<a href="/blog/${n}">${n}</a>`).join(""),
+    ...Object.fromEntries(names.map((n) => [`https://two.ai/blog/${n}`, post(n, "2026-12-23")])),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  expect(short((await check("https://two.ai/")).found)).toEqual(names.map(() => ["company_activity", null, "2026-12-23", "doubt"]));
+});
+
+it("doubts a page whose date has moved since it was saved", async () => {
+  pages = {
+    "https://three.ai/": `<a href="/blog/a">a</a>`,
+    "https://three.ai/blog/a": post("a", "2026-12-23"),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  expect(short((await check("https://three.ai/", new Map([["https://three.ai/blog/a", "2026-12-01"]]))).found)[0][3]).toBe("doubt");
+});
+
+it("reports a site that does not load, and finds nothing because of it", async () => {
+  pages = { "https://four.ai/": 503, "https://www.ycombinator.com/companies/acme": active };
+  const result = await check("https://four.ai/");
+  expect(result).toMatchObject({ siteRead: false, found: [], broke: false });
+  expect(result.errors).toHaveLength(1);
+});
+
+it("obeys robots.txt and never opens LinkedIn", async () => {
+  pages = {
+    "https://five.ai/robots.txt": "User-agent: *\nDisallow: /blog",
+    "https://five.ai/": `<a href="/blog/a">a</a>`,
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  await check("https://five.ai/");
+  pages["https://six.ai/"] = { to: "https://www.linkedin.com/company/acme" };
+  expect((await check("https://six.ai/")).siteRead).toBe(false);
+  expect(asked.filter((u) => u.includes("/blog") || u.includes("linkedin"))).toEqual([]);
+});
+
+it("reports a founder who left, and does not trust YC's status alone", async () => {
+  pages = {
+    "https://seven.ai/": "Hi",
+    "https://www.ycombinator.com/companies/acme": yc({ ycdc_status: "Inactive", founders: [{ full_name: "Bo Two", founder_bio: "Previously co-founder of Acme" }] }),
+  };
+  const { found } = await check("https://seven.ai/");
+  expect(short(found)).toEqual([["founder_moved", "Bo Two", null, "ok"], ["shutdown", null, null, "ok"]]);
+  expect(decideFacts(found, { founderLastSeen: {}, companyLastActive: null, changes: [] }).map((d) => d.status)).toEqual(["used", "left_out"]);
+});

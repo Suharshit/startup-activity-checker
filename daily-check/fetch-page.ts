@@ -1,7 +1,8 @@
 // Opens pages politely: it says who it is, follows robots.txt, and waits between requests to the same site.
 const AGENT = "StillPluggedBot";
 const HEADERS = { "user-agent": `Mozilla/5.0 (compatible; ${AGENT}/1.0)`, "accept-language": "en" };
-const WAIT = 1000;
+/** Time between two requests to the same site, in milliseconds. */
+export const pace = { wait: 1000 };
 const LARGEST = 5_000_000;
 
 export type Page = { url: string; body: string };
@@ -15,13 +16,13 @@ export const sitemaps = new Map<string, string[]>();
 
 async function get(url: URL): Promise<Response> {
   const turn = Math.max(Date.now(), nextTurn.get(url.host) ?? 0);
-  nextTurn.set(url.host, turn + WAIT);
+  nextTurn.set(url.host, turn + pace.wait);
   await new Promise((done) => setTimeout(done, turn - Date.now()));
   try {
     return await fetch(url, { headers: HEADERS, redirect: "manual", signal: AbortSignal.timeout(20_000) });
   } catch (error) {
-    const cause = (error as { cause?: { code?: string } }).cause?.code;
-    throw new CouldNotCheck(`${url.href}: ${cause ?? (error as Error).name}`);
+    const code = (error as { cause?: { code?: unknown } }).cause?.code;
+    throw new CouldNotCheck(`${url.href}: ${typeof code === "string" ? code : (error as Error).name}`);
   }
 }
 
