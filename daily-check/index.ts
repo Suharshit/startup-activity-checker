@@ -1,5 +1,5 @@
 // The daily check. By default it only prints what it would save. Add --save to write to the database.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { decideFacts, isImportant, type Decision } from "../src/lib/fact-rules.ts";
 import { checkStartup, type Found, type Result } from "./check-startup.ts";
@@ -14,14 +14,15 @@ const db = createClient(url, key, { auth: { persistSession: false } });
 const today = new Date().toISOString().slice(0, 10);
 const AT_ONCE = 5;
 
-const { data: startups } = await db
+const { data: published } = await db
   .from("startups")
   .select("id, slug, name, website, founders (*), facts (*)")
   .eq("published", true)
   .order("name")
   .throwOnError();
-if (startups.length === 0) throw new Error("No startups to check.");
-type Row = (typeof startups)[number];
+if (published.length === 0) throw new Error("No startups to check.");
+type Row = (typeof published)[number];
+const startups = save ? published : [...published, ...waitingToBeAdded(published)];
 type Checked = { row: Row; result: Result; decisions: Decision[] };
 
 const run = save ? (await db.from("check_runs").insert({}).select("id").single().throwOnError()).data : null;
@@ -47,6 +48,16 @@ if (checked.filter((c) => c.result.siteRead).length < startups.length / 2) {
 if (checked.some((c) => c.result.broke)) {
   console.error("The reader hit a problem it was not built for. Look for \"unexpected problem\" above.");
   process.exitCode = 1;
+}
+
+/** A trial also reads the startups in data/startups.json that are not in the database yet. */
+function waitingToBeAdded(rows: Row[]): Row[] {
+  const known = new Set(rows.map((r) => r.slug));
+  const all = JSON.parse(readFileSync(new URL("../data/startups.json", import.meta.url), "utf8")) as
+    { slug: string; name: string; website: string; founders: { name: string }[] }[];
+  return all.filter((s) => !known.has(s.slug)).map(({ slug, name, website, founders }) => ({
+    id: slug, slug, name, website, founders: founders.map((f) => ({ id: f.name, name: f.name })), facts: [],
+  }));
 }
 
 async function check(row: Row): Promise<Checked> {

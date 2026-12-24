@@ -44,6 +44,22 @@
     ]
   },
   {
+    "yc_id": 30889,
+    "slug": "alder",
+    "name": "Alder",
+    "website": "https://meetalder.com",
+    "yc_batch": "Fall 2025",
+    "yc_status": "Active",
+    "team_size": 2,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Tejas Agarwal",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
     "yc_id": 30130,
     "slug": "apolink",
     "name": "Apolink",
@@ -104,6 +120,26 @@
     ]
   },
   {
+    "yc_id": 30720,
+    "slug": "autosana",
+    "name": "Autosana",
+    "website": "https://autosana.ai",
+    "yc_batch": "Summer 2025",
+    "yc_status": "Active",
+    "team_size": 6,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Yuvan Sundrani",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Jason Steinberg",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
     "yc_id": 30734,
     "slug": "avelian-health",
     "name": "Avelian Health",
@@ -124,6 +160,74 @@
     ]
   },
   {
+    "yc_id": 29284,
+    "slug": "averyiq",
+    "name": "AveryIQ",
+    "website": "https://averyiq.com",
+    "yc_batch": "Winter 2024",
+    "yc_status": "Active",
+    "team_size": 3,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Andrew Kouri",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30199,
+    "slug": "awen",
+    "name": "awen",
+    "website": "https://www.awen.ai",
+    "yc_batch": "Winter 2025",
+    "yc_status": "Active",
+    "team_size": 6,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Thibault Henriet",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 28111,
+    "slug": "berry",
+    "name": "Berry",
+    "website": "https://berryai.com",
+    "yc_batch": "Winter 2023",
+    "yc_status": "Active",
+    "team_size": 8,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Ann Chan",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 27938,
+    "slug": "boundary",
+    "name": "Boundary",
+    "website": "https://www.boundaryml.com",
+    "yc_batch": "Winter 2023",
+    "yc_status": "Active",
+    "team_size": 10,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Vaibhav Gupta",
+        "role": "Founder"
+      },
+      {
+        "name": "Aaron Villalpando Gonzalez",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
     "yc_id": 29101,
     "slug": "cargo",
     "name": "Cargo",
@@ -140,6 +244,62 @@
       {
         "name": "Maxence De Villepion",
         "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 29276,
+    "slug": "carousel-technologies",
+    "name": "Carousel Technologies",
+    "website": "https://usecarousel.com",
+    "yc_batch": "Winter 2024",
+    "yc_status": "Active",
+    "team_size": 4,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Daniel Wolf",
+        "role": "Founder"
+      },
+      {
+        "name": "Jude Rizzo",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30439,
+    "slug": "clarm",
+    "name": "Clarm",
+    "website": "https://www.clarm.com",
+    "yc_batch": "Spring 2025",
+    "yc_status": "Active",
+    "team_size": 2,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Marcus Storm-Mollard",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30345,
+    "slug": "codevisor",
+    "name": "Codevisor",
+    "website": "https://www.codevisor.dev",
+    "yc_batch": "Winter 2025",
+    "yc_status": "Active",
+    "team_size": 2,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Alexandru Ţurcanu",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Dylan Player",
+        "role": "Founder/CTO"
       }
     ]
   },
@@ -296,6 +456,42 @@
     ]
   },
   {
+    "yc_id": 26427,
+    "slug": "eugit-therapeutics",
+    "name": "Eugit Therapeutics",
+    "website": "https://www.eugittx.com",
+    "yc_batch": "Summer 2022",
+    "yc_status": "Active",
+    "team_size": 2,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Nizar Batada",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 24827,
+    "slug": "evidence",
+    "name": "Evidence",
+    "website": "https://www.evidence.dev",
+    "yc_batch": "Summer 2021",
+    "yc_status": "Active",
+    "team_size": 6,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Adam McAskill",
+        "role": "Founder"
+      },
+      {
+        "name": "Sean Hughes",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
     "yc_id": 30087,
     "slug": "gecko-security",
     "name": "Gecko Security",
@@ -312,6 +508,22 @@
       {
         "name": "Artemiy Malyshau",
         "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 29415,
+    "slug": "givefront",
+    "name": "Givefront",
+    "website": "https://givefront.com",
+    "yc_batch": "Winter 2024",
+    "yc_status": "Active",
+    "team_size": 6,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Matt Tengtrakool",
+        "role": "Founder/CEO"
       }
     ]
   },
@@ -344,6 +556,66 @@
       {
         "name": "Milind Sagaram",
         "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 27911,
+    "slug": "icepanel",
+    "name": "IcePanel",
+    "website": "https://icepanel.io",
+    "yc_batch": "Winter 2023",
+    "yc_status": "Active",
+    "team_size": 9,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Jacob Shadbolt",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Victor Leach",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 29498,
+    "slug": "integuru",
+    "name": "Integuru",
+    "website": "https://www.integuru.com",
+    "yc_batch": "Winter 2024",
+    "yc_status": "Active",
+    "team_size": 5,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Richard Zhang",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Alan Lu",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 28852,
+    "slug": "kite",
+    "name": "Kite",
+    "website": "https://kite.video",
+    "yc_batch": "Summer 2023",
+    "yc_status": "Active",
+    "team_size": 2,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Derek Feehrer",
+        "role": "Founder"
+      },
+      {
+        "name": "Todd Ashley",
+        "role": "Founder"
       }
     ]
   },
@@ -383,6 +655,26 @@
       },
       {
         "name": "Aarav Patel",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30948,
+    "slug": "lua-global-inc",
+    "name": "Lua Global Inc",
+    "website": "https://heylua.ai",
+    "yc_batch": "Fall 2025",
+    "yc_status": "Active",
+    "team_size": 5,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Lorcan O Cathain",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Stefan Kruger",
         "role": "Founder/CTO"
       }
     ]
@@ -448,6 +740,22 @@
       {
         "name": "Jonah Siegle",
         "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 29345,
+    "slug": "pandasai",
+    "name": "PandasAI",
+    "website": "https://pandas-ai.com",
+    "yc_batch": "Winter 2024",
+    "yc_status": "Active",
+    "team_size": 3,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Gabriele Venturi",
+        "role": "Founder/CEO"
       }
     ]
   },
@@ -528,6 +836,42 @@
     ]
   },
   {
+    "yc_id": 27151,
+    "slug": "solum-health",
+    "name": "Solum Health",
+    "website": "https://www.getsolum.com",
+    "yc_batch": "Summer 2022",
+    "yc_status": "Active",
+    "team_size": 6,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "JP Montoya",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 25327,
+    "slug": "starling",
+    "name": "Starling",
+    "website": "https://starlingmedical.com",
+    "yc_batch": "Winter 2022",
+    "yc_status": "Active",
+    "team_size": 5,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Drew Hendricks",
+        "role": "Founder"
+      },
+      {
+        "name": "Hannah McKenney",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
     "yc_id": 22662,
     "slug": "taloflow",
     "name": "Taloflow",
@@ -544,6 +888,22 @@
       {
         "name": "Todd Kesselman",
         "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30075,
+    "slug": "tiny",
+    "name": "Tiny",
+    "website": "https://andtiny.com",
+    "yc_batch": "Fall 2024",
+    "yc_status": "Active",
+    "team_size": 3,
+    "last_checked_on": "2026-12-24",
+    "founders": [
+      {
+        "name": "Edward Zhang",
+        "role": "Founder/CTO"
       }
     ]
   },
