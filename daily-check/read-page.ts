@@ -107,6 +107,20 @@ function besideAnotherPost($: CheerioAPI, el: never, within: string, pageUrl: st
   return false;
 }
 
+/** How much text may stand between a post's main heading and its date. Later dates are part of the text or a table. */
+const NEAR_HEADING = 500;
+
+/** Whether a date stands far below the main heading, such as a day in a table. */
+function farBelowHeading($: CheerioAPI, el: never, within: string): boolean {
+  const heading = textOf($, `${within} h1`);
+  const text = textOf($, within);
+  const start = heading ? text.indexOf(heading) : -1;
+  if (start < 0) return false;
+  const date = textOf($, $(el) as never);
+  const before = text.indexOf(date);
+  return before > start && before - (start + heading.length) > NEAR_HEADING;
+}
+
 /**
  * The day a post says it was published. When its hidden data and its visible date differ, the older one is used,
  * because some sites reset one of them each time the page is built.
@@ -120,7 +134,7 @@ export function publishedDate($: CheerioAPI, pageUrl: string): PageDate | null {
   ];
   const main = $("article").length === 1 ? "article" : $("main").length > 0 ? "main" : "body";
   const stated = hidden.map((d) => (typeof d === "string" ? parseDate(d) : null)).find(Boolean) ?? null;
-  const skip = (el: never) => besideAnotherPost($, el, main, pageUrl);
+  const skip = (el: never) => besideAnotherPost($, el, main, pageUrl) || farBelowHeading($, el, main);
   const time = $(main).first().find("time[datetime]").toArray().find((el) => !skip(el as never));
   const visible = parseDate($(time).attr("datetime") ?? "") ?? shortDates($, main, skip)[0] ?? null;
   if (stated && visible) {

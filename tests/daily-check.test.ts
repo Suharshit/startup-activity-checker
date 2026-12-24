@@ -17,6 +17,11 @@ describe("reading dates", () => {
     expect(dateOf(`<main><header><h1>A</h1><p>30 October 2026</p></header>${next}</main>`)).toBe("2026-10-30");
     expect(dateOf(`<main><a href="/blog/a">Share</a><p>30 October 2026</p>${next}</main>`)).toBe("2026-10-30");
   });
+  it("ignores a day far down in the text", () => {
+    const page = (top: string) => `<main><h1>A</h1>${top}<p>${"Some words. ".repeat(60)}</p><table><tr><td>29 September 2026</td></tr></table></main>`;
+    expect(dateOf(page(""))).toBeNull();
+    expect(dateOf(page("<p>30 October 2026</p>"))).toBe("2026-10-30");
+  });
   it("reads the ways sites write a date", () => {
     for (const text of ["2026-12-17T23:30:00-08:00", "December 17, 2026", "Dec 17 2026", "17th December 2026", "Thu, 17 Dec 2026 10:00:00 GMT"]) {
       expect(parseDate(text)).toEqual({ date: "2026-12-17", precision: "day" });
