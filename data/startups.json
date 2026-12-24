@@ -1,0 +1,564 @@
+[
+  {
+    "yc_id": 24685,
+    "slug": "abhi",
+    "name": "Abhi",
+    "website": "https://abhi.com.pk/",
+    "yc_batch": "Summer 2021",
+    "yc_status": "Active",
+    "team_size": 10,
+    "founders": [
+      {
+        "name": "Omair Ansari",
+        "role": "Founder"
+      },
+      {
+        "name": "Ali Ladhubhai",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30611,
+    "slug": "agentmail",
+    "name": "AgentMail",
+    "website": "https://agentmail.to",
+    "yc_batch": "Summer 2025",
+    "yc_status": "Active",
+    "team_size": 10,
+    "founders": [
+      {
+        "name": "Haakam Aujla",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Michael Kim",
+        "role": "Founder/CTO"
+      },
+      {
+        "name": "Adi Singh",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30130,
+    "slug": "apolink",
+    "name": "Apolink",
+    "website": "https://apolink.space",
+    "yc_batch": "Fall 2024",
+    "yc_status": "Active",
+    "team_size": 7,
+    "founders": [
+      {
+        "name": "Onkar Batra",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30051,
+    "slug": "attimet",
+    "name": "attimet",
+    "website": "https://attimet.com/",
+    "yc_batch": "Fall 2024",
+    "yc_status": "Active",
+    "team_size": 3,
+    "founders": [
+      {
+        "name": "Kirthi Banothu",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Xiaoyu Li",
+        "role": "Founder/CIO"
+      }
+    ]
+  },
+  {
+    "yc_id": 28998,
+    "slug": "automorphic",
+    "name": "Automorphic",
+    "website": "https://automorphic.ai/",
+    "yc_batch": "Summer 2023",
+    "yc_status": "Active",
+    "team_size": 3,
+    "founders": [
+      {
+        "name": "Govind Gnanakumar",
+        "role": "Founder"
+      },
+      {
+        "name": "Maaher Gandhi",
+        "role": "Founder"
+      },
+      {
+        "name": "Mahesh Natamai",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30734,
+    "slug": "avelian-health",
+    "name": "Avelian Health",
+    "website": "https://avelianhealth.com",
+    "yc_batch": "Summer 2025",
+    "yc_status": "Active",
+    "team_size": 3,
+    "founders": [
+      {
+        "name": "Angel Onuoha",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Ahmad Shehu",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 29101,
+    "slug": "cargo",
+    "name": "Cargo",
+    "website": "https://getcargo.io",
+    "yc_batch": "Summer 2023",
+    "yc_status": "Active",
+    "team_size": 5,
+    "founders": [
+      {
+        "name": "Aurelien Aubert",
+        "role": "Founder"
+      },
+      {
+        "name": "Maxence De Villepion",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30461,
+    "slug": "combinely",
+    "name": "Combinely",
+    "website": "https://combinely.ai",
+    "yc_batch": "Spring 2025",
+    "yc_status": "Active",
+    "team_size": 8,
+    "founders": [
+      {
+        "name": "Tom Invernizzi",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Arthur Granacher",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 27253,
+    "slug": "cone",
+    "name": "Cone",
+    "website": "https://www.getcone.io",
+    "yc_batch": "Summer 2022",
+    "yc_status": "Active",
+    "team_size": 8,
+    "founders": [
+      {
+        "name": "Jahangir Mohammed",
+        "role": "Founder"
+      },
+      {
+        "name": "Bharath Kumar Reddy",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 28816,
+    "slug": "contour",
+    "name": "Contour",
+    "website": "https://trycontour.com",
+    "yc_batch": "Summer 2023",
+    "yc_status": "Active",
+    "team_size": 2,
+    "founders": [
+      {
+        "name": "Arvind Subramanian",
+        "role": "Co-founder/CEO"
+      },
+      {
+        "name": "Vamsi Saladi",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 26724,
+    "slug": "coupl",
+    "name": "Coupl",
+    "website": "https://coupl.money/",
+    "yc_batch": "Summer 2022",
+    "yc_status": "Active",
+    "team_size": 8,
+    "founders": [
+      {
+        "name": "Kushagra Manglik",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 27206,
+    "slug": "delfino-ai",
+    "name": "Delfino AI",
+    "website": "https://www.delfino.ai/",
+    "yc_batch": "Summer 2022",
+    "yc_status": "Active",
+    "team_size": 2,
+    "founders": [
+      {
+        "name": "Sneh Patel",
+        "role": "Founder"
+      },
+      {
+        "name": "Kimberly McManus",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30165,
+    "slug": "edexia",
+    "name": "Edexia",
+    "website": "https://www.edexia.com/",
+    "yc_batch": "Winter 2025",
+    "yc_status": "Active",
+    "team_size": 4,
+    "founders": [
+      {
+        "name": "Daniel Gibbon",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Nathan Wang",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30967,
+    "slug": "efficient-computation-inc",
+    "name": "Efficient Computation Inc.",
+    "website": "https://ecomp.so/",
+    "yc_batch": "Fall 2025",
+    "yc_status": "Active",
+    "team_size": 4,
+    "founders": [
+      {
+        "name": "Samrath Chadha",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 25511,
+    "slug": "embedded-labs",
+    "name": "Embedded Labs",
+    "website": "https://embeddedlabs.ai/",
+    "yc_batch": "Winter 2022",
+    "yc_status": "Active",
+    "team_size": 5,
+    "founders": [
+      {
+        "name": "Vishal Jain",
+        "role": "Founder"
+      },
+      {
+        "name": "Varun Jain",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30087,
+    "slug": "gecko-security",
+    "name": "Gecko Security",
+    "website": "https://gecko.security",
+    "yc_batch": "Fall 2024",
+    "yc_status": "Active",
+    "team_size": 2,
+    "founders": [
+      {
+        "name": "Jeevan Jutla",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Artemiy Malyshau",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 25745,
+    "slug": "goodfin",
+    "name": "goodfin",
+    "website": "http://www.goodfin.com",
+    "yc_batch": "Winter 2022",
+    "yc_status": "Active",
+    "team_size": 8,
+    "founders": [
+      {
+        "name": "Anna Joo Fee",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30911,
+    "slug": "helonic",
+    "name": "Helonic",
+    "website": "https://helonic.com",
+    "yc_batch": "Fall 2025",
+    "yc_status": "Active",
+    "team_size": 2,
+    "founders": [
+      {
+        "name": "Milind Sagaram",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30466,
+    "slug": "labric",
+    "name": "Labric",
+    "website": "https://labric.co",
+    "yc_batch": "Spring 2025",
+    "yc_status": "Active",
+    "team_size": 6,
+    "founders": [
+      {
+        "name": "Caitlin Hogan",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Connor Hogan",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30269,
+    "slug": "liquid-compute",
+    "name": "Liquid Compute",
+    "website": "https://www.liquidcompute.com",
+    "yc_batch": "Winter 2025",
+    "yc_status": "Active",
+    "team_size": 5,
+    "founders": [
+      {
+        "name": "Ronit Jain",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Aarav Patel",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30975,
+    "slug": "madethis",
+    "name": "MadeThis",
+    "website": "https://madethis.com",
+    "yc_batch": "Fall 2025",
+    "yc_status": "Active",
+    "team_size": 6,
+    "founders": [
+      {
+        "name": "Jacob Wright",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Cambree Bernkopf",
+        "role": "Founder"
+      },
+      {
+        "name": "Santiago Gomez Paz",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 29516,
+    "slug": "million",
+    "name": "Million",
+    "website": "https://million.dev",
+    "yc_batch": "Winter 2024",
+    "yc_status": "Active",
+    "team_size": 5,
+    "founders": [
+      {
+        "name": "Aiden Bai",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Nisarg Patel",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 30812,
+    "slug": "mixy",
+    "name": "Mixy",
+    "website": "https://usemixy.com",
+    "yc_batch": "Fall 2025",
+    "yc_status": "Active",
+    "team_size": 2,
+    "founders": [
+      {
+        "name": "Joe Kennedy",
+        "role": "Founder/CEO"
+      },
+      {
+        "name": "Jonah Siegle",
+        "role": "Founder/CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 30314,
+    "slug": "pinch",
+    "name": "Pinch",
+    "website": "https://startpinch.com",
+    "yc_batch": "Winter 2025",
+    "yc_status": "Active",
+    "team_size": 3,
+    "founders": [
+      {
+        "name": "Christian Safka",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 27876,
+    "slug": "propexo",
+    "name": "Propexo",
+    "website": "https://propexo.com",
+    "yc_batch": "Winter 2023",
+    "yc_status": "Active",
+    "team_size": 6,
+    "founders": [
+      {
+        "name": "Nick Johnson",
+        "role": "Founder"
+      },
+      {
+        "name": "Ben Keller",
+        "role": "Founder"
+      },
+      {
+        "name": "Remen Okoruwa",
+        "role": null
+      }
+    ]
+  },
+  {
+    "yc_id": 23432,
+    "slug": "recover",
+    "name": "Recover",
+    "website": "https://www.letsrecover.com",
+    "yc_batch": "Winter 2021",
+    "yc_status": "Active",
+    "team_size": 10,
+    "founders": [
+      {
+        "name": "Nick Gulino",
+        "role": "Founder/CEO"
+      }
+    ]
+  },
+  {
+    "yc_id": 29010,
+    "slug": "silimate",
+    "name": "Silimate",
+    "website": "https://www.silimate.com",
+    "yc_batch": "Summer 2023",
+    "yc_status": "Active",
+    "team_size": 8,
+    "founders": [
+      {
+        "name": "Ann Wu",
+        "role": "Co-founder & CEO"
+      },
+      {
+        "name": "Akash Levy",
+        "role": "Co-founder & CTO"
+      }
+    ]
+  },
+  {
+    "yc_id": 22662,
+    "slug": "taloflow",
+    "name": "Taloflow",
+    "website": "https://www.taloflow.ai",
+    "yc_batch": "Winter 2021",
+    "yc_status": "Active",
+    "team_size": 4,
+    "founders": [
+      {
+        "name": "Louis-Victor Jadavji",
+        "role": "Founder"
+      },
+      {
+        "name": "Todd Kesselman",
+        "role": "Founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 22533,
+    "slug": "webiny",
+    "name": "Webiny",
+    "website": "https://www.webiny.com",
+    "yc_batch": "Winter 2021",
+    "yc_status": "Active",
+    "team_size": 6,
+    "founders": [
+      {
+        "name": "Sven Al Hamad",
+        "role": "Co-founder & CEO"
+      },
+      {
+        "name": "Pavel Denisjuk",
+        "role": "CTO and Co-founder"
+      }
+    ]
+  },
+  {
+    "yc_id": 27890,
+    "slug": "wild-moose",
+    "name": "Wild Moose",
+    "website": "https://wildmoose.ai",
+    "yc_batch": "Winter 2023",
+    "yc_status": "Active",
+    "team_size": 3,
+    "founders": [
+      {
+        "name": "Yasmin Dunsky",
+        "role": "Founder"
+      },
+      {
+        "name": "Roei Schuster",
+        "role": "Founder"
+      },
+      {
+        "name": "Tom Tytunovich",
+        "role": "Founder"
+      }
+    ]
+  }
+]
