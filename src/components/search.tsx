@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Light } from "@/components/light";
+import { RequestForm } from "@/components/request-form";
 import { searchByName } from "@/lib/search";
 import { LABELS, type Label } from "@/lib/wording";
 
@@ -88,10 +89,24 @@ export function Search({ startups }: { startups: Item[] }) {
           </ul>
         )}
         {typed && results.length === 0 && (
-          <p className="mt-4">
-            We have not checked “{typed}” yet. That says nothing about the startup itself: we cover {startups.length} so
-            far.
-          </p>
+          <div className="mt-4">
+            <p>
+              We have not checked “{typed}” yet. That says nothing about the startup itself: we cover {startups.length} so
+              far.
+            </p>
+            <h2 className="mt-6 mb-4 text-[1.1875rem] font-bold">Ask us to check it</h2>
+            <RequestForm
+              key={typed}
+              type="check_startup"
+              hidden={{ message: typed }}
+              inputs={[
+                { name: "link", label: "The startup’s website" },
+                { name: "email", label: "Your email", optional: true, hint: "We will only use it to tell you when it is checked." },
+              ]}
+              button="Ask for a check"
+              thanks={`Thank you. “${typed}” is on our list.`}
+            />
+          </div>
         )}
       </div>
     </div>

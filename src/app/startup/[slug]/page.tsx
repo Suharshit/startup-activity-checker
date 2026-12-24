@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cord } from "@/components/cord";
 import { Light } from "@/components/light";
+import { RequestForm } from "@/components/request-form";
 import { getStartup, getStartups, type Fact } from "@/lib/data";
 import { currentNotices } from "@/lib/notices";
 import { formatDate, LABELS, siteName } from "@/lib/wording";
@@ -85,6 +86,24 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
             </Link>
           </li>
         </ul>
+
+        <details className="mt-8 border-t border-line pt-3">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold hover:text-lit">Report a mistake on this page</summary>
+          <p className="mt-2 mb-5 max-w-130 text-muted">
+            We correct a page when a public source shows the mistake, so a link helps most.
+          </p>
+          <RequestForm
+            type="mistake"
+            hidden={{ startup: startup.slug }}
+            inputs={[
+              { name: "message", label: "What is wrong?" },
+              { name: "link", label: "A page that shows it", optional: true },
+              { name: "email", label: "Your email", optional: true, hint: "We will only use it if we have a question." },
+            ]}
+            button="Send report"
+            thanks="Thank you. We will compare your report with public sources."
+          />
+        </details>
       </div>
     </article>
   );

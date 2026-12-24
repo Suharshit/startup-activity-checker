@@ -1,4 +1,5 @@
 import { Light } from "@/components/light";
+import { RequestForm } from "@/components/request-form";
 import { Search } from "@/components/search";
 import { getStartups } from "@/lib/data";
 import { LABELS, type Label } from "@/lib/wording";
@@ -33,6 +34,19 @@ export default async function Home() {
             </div>
           ))}
         </dl>
+      </section>
+      <section className="gutter pt-11 sm:pt-16">
+        <h2 className="text-2xl font-bold tracking-tight">Hear when we add more</h2>
+        <p className="mt-2 mb-5 max-w-130 text-muted">
+          An email when we cover more startups or add something useful, and nothing else. To stop, reply to any of
+          them and ask us to delete your address.
+        </p>
+        <RequestForm
+          type="updates"
+          inputs={[{ name: "email", label: "Your email" }]}
+          button="Keep me posted"
+          thanks="Thank you. You are on the list."
+        />
       </section>
     </>
   );

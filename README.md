@@ -55,6 +55,14 @@ is proven.
 
 GitHub turns the schedule off after 60 days without any activity in a public repository.
 
+## Visitor forms
+
+"Report a mistake", "Ask us to check it" and the news sign-up all go through `src/app/actions.ts` into the
+`visitor_requests` table. Nothing a visitor sends changes a page. Only the server can write or read the table, so the
+site needs `SUPABASE_SECRET_KEY` in Vercel. One sender can send 5 messages an hour, and the site takes 300 a day. To
+count per sender, a scrambled code of their address is kept. It changes every day and is cleared by the first message
+that comes in after a day.
+
 ## Run it
 
 ```bash
