@@ -70,7 +70,7 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
         <dl className="divide-y divide-line border-y border-line">
           <Seen title="Founder last seen" fact={founderSeen} missing="No dated page naming a founder was found" />
           <Seen title="Company last active" fact={companyActive} missing="No dated company activity was found" />
-          {shipped && <Seen title="Latest release we found" fact={shipped} missing="" />}
+          {shipped && shipped.id !== companyActive?.id && <Seen title="Latest release we found" fact={shipped} missing="" />}
         </dl>
 
         {recent.length > 1 && (
@@ -164,7 +164,8 @@ function Seen({ title, fact, missing }: { title: string; fact?: Fact; missing: s
           <>
             <p className="text-2xl font-bold tracking-tight">{formatDate(fact.date, fact.precision ?? "day")}</p>
             <p className="mt-1">
-              {fact.title ? `${fact.summary}: “${fact.title}”` : fact.summary}. <Source fact={fact} />
+              {fact.title ? `${fact.summary}: “${fact.title}”` : fact.summary}
+              {!/[.!?]$/.test(fact.title ?? "") && "."} <Source fact={fact} />
             </p>
           </>
         ) : (

@@ -28,6 +28,9 @@ change the answer. Directories and jobs pages do not count, because they repeat 
 (founder moved, shutdown, sale, new name) needs a page from someone directly involved, or two independent sites.
 Facts that fail are saved with the reason.
 
+A fact that passes but is not the newest is saved as `older`. It appears under "Recent activity" and never counts
+towards a label. "Latest release we found" goes by a page's address and title (`src/lib/activity.ts`).
+
 ## Data
 
 - `data/startups.json` and `data/facts.json`: the first 30 startups, checked on 24 December 2026.
@@ -41,7 +44,8 @@ Visitors can read published startups and facts in use. Everything else needs the
 `.github/workflows/daily-check.yml` runs `daily-check/index.ts` every morning at about 06:47 in India. For each startup it reads:
 
 - the company's own site: its newest posts, found through its blog, feed or sitemap, and its changelog;
-- its YC page, for founders who left and for companies listed as inactive or acquired;
+- its YC page, for founders who left, for companies listed as inactive or acquired, and for the addresses of the founders'
+  LinkedIn profiles. The site links to those profiles, and nothing ever opens them;
 - the npm packages and App Store apps that a fact in use already links to. Test builds do not count.
 
 It follows robots.txt, waits a second between requests to the same site, and never opens LinkedIn. What it finds goes
