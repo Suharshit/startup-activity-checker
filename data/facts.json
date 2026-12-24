@@ -405,5 +405,115 @@
     "checked": "2026-12-24",
     "status": "used",
     "reason": "Shown as a notice: the founder's own profile says they have left"
+  },
+  {
+    "startup": "givefront",
+    "founder": "Matt Tengtrakool",
+    "type": "founder_moved",
+    "date": "2026-05",
+    "summary": "Owner says Matt Tengtrakool and two Givefront colleagues have joined its team",
+    "source": "https://www.owner.com/givefront-joins-owner",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Important change, confirmed by someone directly involved"
+  },
+  {
+    "startup": "givefront",
+    "founder": "Matt Tengtrakool",
+    "type": "founder_seen",
+    "date": "2025-12-18",
+    "summary": "TechCrunch article names Matt Tengtrakool as chief executive",
+    "source": "https://techcrunch.com/2025/12/18/these-21-year-old-dropouts-raised-2m-to-build-givefront-a-fintech-for-nonprofits",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date a founder was last seen"
+  },
+  {
+    "startup": "carousel-technologies",
+    "founder": null,
+    "type": "sale",
+    "date": "2025-10-07",
+    "summary": "AlphaSense announced that it acquired Carousel",
+    "source": "https://www.alpha-sense.com/press/alphasense-acquires-carousel",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Important change, confirmed by someone directly involved"
+  },
+  {
+    "startup": "carousel-technologies",
+    "founder": "Daniel Wolf",
+    "type": "founder_seen",
+    "date": "2025-10-07",
+    "summary": "AlphaSense's announcement quotes Daniel Wolf as co-founder of Carousel",
+    "source": "https://www.alpha-sense.com/press/alphasense-acquires-carousel",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date a founder was last seen"
+  },
+  {
+    "startup": "lua-global-inc",
+    "founder": null,
+    "type": "company_activity",
+    "date": "2026-12-17",
+    "summary": "New version of lua-cli released on npm",
+    "source": "https://www.npmjs.com/package/lua-cli",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date the company was last active"
+  },
+  {
+    "startup": "lua-global-inc",
+    "founder": "Lorcan O Cathain",
+    "type": "founder_seen",
+    "date": "2026-04-16",
+    "summary": "Funding announcement quotes Lorcan O'Cathain as CEO",
+    "source": "https://www.globenewswire.com/news-release/2026/04/16/3275469/0/en/Lua-Raises-5-8M-to-Help-Build-Operating-System-for-Human-and-Agent-Collaboration.html",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date a founder was last seen"
+  },
+  {
+    "startup": "codevisor",
+    "founder": null,
+    "type": "company_activity",
+    "date": "2026-10-15",
+    "summary": "New test version of the Codevisor app published on GitHub",
+    "source": "https://github.com/851-labs/codevisor/releases",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date the company was last active"
+  },
+  {
+    "startup": "pandasai",
+    "founder": null,
+    "type": "company_activity",
+    "date": "2025-10-07",
+    "summary": "Version 3.0.0 of pandasai released on PyPI",
+    "source": "https://pypi.org/project/pandasai/",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date the company was last active"
+  },
+  {
+    "startup": "evidence",
+    "founder": "Sean Hughes",
+    "type": "founder_seen",
+    "date": "2026",
+    "summary": "AI Council lists Sean Hughes, co-founder of Evidence, as a 2026 speaker",
+    "source": "https://aicouncil.com/profile/sean-hughes",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date a founder was last seen"
+  },
+  {
+    "startup": "boundary",
+    "founder": "Vaibhav Gupta",
+    "type": "founder_seen",
+    "date": "2025-12-30",
+    "summary": "Post by Vaibhav Gupta on the company site",
+    "source": "https://boundaryml.com/blog/5-years-12-pivots",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date a founder was last seen"
   }
 ]

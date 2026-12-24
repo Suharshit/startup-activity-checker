@@ -33,7 +33,8 @@ towards a label. "Latest release we found" goes by a page's address and title (`
 
 ## Data
 
-- `data/startups.json` and `data/facts.json`: the first 30 startups, checked on 24 December 2026.
+- `data/startups.json` and `data/facts.json`: the 50 startups, picked at random from YC's list (active, 2 to 10 people,
+  2021 to 2025 batches), and the facts found by hand on 24 December 2026.
 - `npm run seed:build` turns them into `supabase/seed.sql`.
 - `supabase/migrations/`: tables, access rules and label rules.
 

@@ -119,6 +119,8 @@ export function publishedDate($: CheerioAPI): PageDate | null {
 // A listing may end with a language, such as /research/en.
 const LISTING = /\/(blogs?|news|newsroom|articles?|posts?|resources|research|insights|changelog|updates|releases|release-notes|press|stories|journal|writing|case-studies|customer-stories)(\/[a-z]{2}(-[a-z]{2})?)?\/?$/i;
 const NOT_A_POST = /\/(tags?|categor(y|ies)|authors?|page|feed|rss|search|topics?)(\/|$)|\.(xml|pdf|png|jpe?g|svg|webp|zip|mp4|css|js)$/i;
+/** WordPress can put posts straight under their date, such as /2026/08/27/a. */
+const UNDER_DATE = /^\/20\d\d\/\d\d\/(\d\d\/)?[^/]+\/?$/;
 const POST_QUERY = ["post", "p", "slug", "article"];
 
 const host = (url: URL) => url.hostname.replace(/^www\./, "").toLowerCase();
@@ -159,6 +161,7 @@ export const isChangelog = (url: string) => /\/(changelog|updates|releases|relea
 
 export function isPost(link: URL, site: URL): boolean {
   if (!onSite(link, site) || NOT_A_POST.test(link.pathname)) return false;
+  if (UNDER_DATE.test(link.pathname) && !/^\/20\d\d\/\d\d\/\d\d\/?$/.test(link.pathname)) return true;
   const parts = link.pathname.split("/").filter(Boolean);
   if (LISTING.test(link.pathname)) return POST_QUERY.some((key) => link.searchParams.has(key));
   return parts.length > 1 && parts.slice(0, -1).some((_, i) => LISTING.test(`/${parts[i]}`));
@@ -178,7 +181,7 @@ export function postsOn($: CheerioAPI, pageUrl: string, site: URL): Post[] {
   const inListing = (l: URL) =>
     isPost(l, site) ||
     // A blog on its own address, such as blog.example.com, has posts straight under it.
-    (host(l) === host(listing) && host(listing) !== host(site) && l.pathname !== "/" && !NOT_A_POST.test(l.pathname));
+    (listing.pathname === "/" && host(l) === host(listing) && host(listing) !== host(site) && l.pathname !== "/" && !NOT_A_POST.test(l.pathname));
   const target = (el: Parameters<typeof $>[0]) => {
     const link = resolve($(el as never).attr("href") ?? "", pageUrl);
     if (!link || !inListing(link)) return null;

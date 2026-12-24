@@ -38,10 +38,10 @@ describe("the date of a post", () => {
 
 describe("finding posts", () => {
   it("knows a post from a listing, a tag page or another site", () => {
-    const yes = ["/blog/a", "/en/news/2026/a", "/us/blog?post=a"];
-    const no = ["/blog", "/blog/tag/a", "/about/team", "https://other.com/blog/a"];
-    expect(yes.map((p) => isPost(new URL(p, site), site))).toEqual([true, true, true]);
-    expect(no.map((p) => isPost(new URL(p, site), site))).toEqual([false, false, false, false]);
+    const yes = ["/blog/a", "/en/news/2026/a", "/us/blog?post=a", "/2026/08/27/a/"];
+    const no = ["/blog", "/blog/tag/a", "/about/team", "https://other.com/blog/a", "/2026/08/27/"];
+    expect(yes.map((p) => isPost(new URL(p, site), site))).toEqual([true, true, true, true]);
+    expect(no.map((p) => isPost(new URL(p, site), site))).toEqual([false, false, false, false, false]);
     expect(onSite(new URL("https://notacme.com"), site)).toBe(false);
     expect(listingPages([new URL("https://blog.acme.com/"), new URL("/blog?x=1", site), new URL("/pricing", site)], site))
       .toEqual(["https://blog.acme.com/", "https://www.acme.com/blog"]);
@@ -52,6 +52,11 @@ describe("finding posts", () => {
       { url: "https://www.acme.com/blog/a", found: { date: "2026-11-05", precision: "day" } },
       { url: "https://www.acme.com/blog/b", found: null },
     ]);
+  });
+  it("does not take the pages of a second site for posts", () => {
+    const $ = load(`<main><a href="/news/">News</a><a href="/our-company/">Us</a><a href="/2026/08/27/a/">A</a></main>`);
+    expect(postsOn($, "https://wp2.acme.com/news/", site).map((p) => p.url)).toEqual(["https://wp2.acme.com/2026/08/27/a/"]);
+    expect(postsOn($, "https://blog.acme.com/", site).map((p) => p.url)).toContain("https://blog.acme.com/our-company/");
   });
   it("reads feeds, sitemaps and one-page changelogs", () => {
     const rss = `<rss><channel><item><link>https://www.acme.com/blog/a</link><pubDate>Thu, 17 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>`;

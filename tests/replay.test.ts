@@ -39,5 +39,5 @@ it("reaches the same decision as the hand check for every saved fact", () => {
     });
   }
   expect(different).toEqual([]);
-  expect(facts).toHaveLength(37);
+  expect(facts).toHaveLength(47);
 });

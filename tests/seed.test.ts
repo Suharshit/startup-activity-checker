@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
 
-it("gives the 30 checked startups the labels from the hand check", async () => {
+it("gives the startups the labels that follow from the facts found by hand", async () => {
   const db = new PGlite();
   await db.exec("create role anon; create role authenticated; create role service_role;");
   for (const file of readdirSync("supabase/migrations").sort()) {
@@ -19,10 +19,14 @@ it("gives the 30 checked startups the labels from the hand check", async () => {
   );
   expect(Object.fromEntries(rows.map((r) => [r.label, r.slugs]))).toEqual({
     active_now: ["abhi", "agentmail", "cargo", "combinely", "goodfin", "helonic", "labric", "liquid-compute",
-      "madethis", "million", "mixy", "propexo", "webiny", "wild-moose"],
-    seen_past_year: ["apolink", "coupl", "edexia", "gecko-security", "pinch", "silimate"],
-    no_recent_activity: ["attimet", "automorphic", "avelian-health", "cone", "contour", "delfino-ai",
-      "efficient-computation-inc", "embedded-labs", "recover", "taloflow"],
+      "lua-global-inc", "madethis", "million", "mixy", "propexo", "webiny", "wild-moose"],
+    founder_moved: ["givefront"],
+    seen_past_year: ["apolink", "boundary", "coupl", "edexia", "evidence", "gecko-security", "pinch", "silimate"],
+    // Most of these get newer facts from the daily check.
+    no_recent_activity: ["alder", "attimet", "automorphic", "autosana", "avelian-health", "averyiq", "awen", "berry",
+      "carousel-technologies", "clarm", "codevisor", "cone", "contour", "delfino-ai", "efficient-computation-inc",
+      "embedded-labs", "eugit-therapeutics", "icepanel", "integuru", "kite", "pandasai", "recover", "solum-health",
+      "starling", "taloflow", "tiny"],
   });
   expect((await db.query("select 1 from public.facts")).rows).toHaveLength(
     JSON.parse(readFileSync("data/facts.json", "utf8")).length,
