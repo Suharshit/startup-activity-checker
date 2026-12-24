@@ -1,0 +1,27 @@
+name: Daily check
+
+on:
+  push:
+    branches: [daily-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://aoeynqmdyfihezhmctku.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_R8oZro0tyCtwYZLL21FWgQ_enykXP81
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node daily-check/index.ts

@@ -1,0 +1,114 @@
+import { load } from "cheerio";
+import { describe, expect, it } from "vitest";
+import { robotsRules } from "../daily-check/fetch-page";
+import { datesByPage, knownFrom, type SavedFact } from "../daily-check/known";
+import {
+  founderOn, isPost, listingPages, newestEntry, onSite, parseDate, postsInFeed, postsOn, publishedDate, saysTheyLeft, sitemapEntries,
+} from "../daily-check/read-page";
+
+const site = new URL("https://www.acme.com/");
+const dateOf = (html: string) => publishedDate(load(html))?.date ?? null;
+
+describe("reading dates", () => {
+  it("reads the ways sites write a date", () => {
+    for (const text of ["2026-12-17T23:30:00-08:00", "December 17, 2026", "Dec 17 2026", "17th December 2026", "Thu, 17 Dec 2026 10:00:00 GMT"]) {
+      expect(parseDate(text)).toEqual({ date: "2026-12-17", precision: "day" });
+    }
+    expect(parseDate("Sept. 2026")).toEqual({ date: "2026-09-01", precision: "month" });
+  });
+  it("skips dates that are unclear or impossible", () => {
+    for (const text of ["03/04/2026", "2026", "31 February 2026", "Marching in 2026", "May the best win"]) expect(parseDate(text)).toBeNull();
+  });
+});
+
+describe("the date of a post", () => {
+  const hidden = (date: string) => `<script type="application/ld+json">{"@graph":[{"@type":"BlogPosting","datePublished":"${date}"}]}</script>`;
+  it("uses hidden data or a date shown on its own", () => {
+    expect(dateOf(hidden("2026-12-01"))).toBe("2026-12-01");
+    expect(dateOf(`<main><h1>Hi</h1><span>Ada One · 5 Nov 2026</span></main>`)).toBe("2026-11-05");
+  });
+  it("uses the older date when the two differ", () => {
+    expect(dateOf(`${hidden("2026-12-24")}<main><p>5 November 2026</p></main>`)).toBe("2026-11-05");
+    expect(dateOf(`${hidden("2026-11-05")}<main><p>November 2026</p></main>`)).toBe("2026-11-05");
+  });
+  it("ignores dates in sentences, footers and broken data", () => {
+    expect(dateOf(`<script type="application/ld+json">{oops</script><main><p>We started the company in a small flat back in December 2020.</p></main><footer><p>1 May 2026</p></footer>`)).toBeNull();
+  });
+});
+
+describe("finding posts", () => {
+  it("knows a post from a listing, a tag page or another site", () => {
+    const yes = ["/blog/a", "/en/news/2026/a", "/us/blog?post=a"];
+    const no = ["/blog", "/blog/tag/a", "/about/team", "https://other.com/blog/a"];
+    expect(yes.map((p) => isPost(new URL(p, site), site))).toEqual([true, true, true]);
+    expect(no.map((p) => isPost(new URL(p, site), site))).toEqual([false, false, false, false]);
+    expect(onSite(new URL("https://notacme.com"), site)).toBe(false);
+    expect(listingPages([new URL("https://blog.acme.com/"), new URL("/blog?x=1", site), new URL("/pricing", site)], site))
+      .toEqual(["https://blog.acme.com/", "https://www.acme.com/blog"]);
+  });
+  it("pairs each post with the date in its own box only", () => {
+    const $ = load(`<main><div><div><a href="/blog/a">A</a><p>5 Nov 2026</p></div><div><a href="/blog/b">B</a></div></div></main>`);
+    expect(postsOn($, "https://www.acme.com/blog", site)).toEqual([
+      { url: "https://www.acme.com/blog/a", found: { date: "2026-11-05", precision: "day" } },
+      { url: "https://www.acme.com/blog/b", found: null },
+    ]);
+  });
+  it("reads feeds, sitemaps and one-page changelogs", () => {
+    const rss = `<rss><channel><item><link>https://www.acme.com/blog/a</link><pubDate>Thu, 17 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>`;
+    const atom = `<feed><entry><link href="/blog/b"/><published>2026-12-01T00:00:00Z</published></entry></feed>`;
+    expect(postsInFeed(rss, "https://www.acme.com/rss")[0].found?.date).toBe("2026-12-17");
+    expect(postsInFeed(atom, "https://www.acme.com/atom")[0].url).toBe("https://www.acme.com/blog/b");
+    expect(sitemapEntries(`<sitemapindex><sitemap><loc>https://a.com/x.xml</loc></sitemap></sitemapindex>`).maps).toEqual(["https://a.com/x.xml"]);
+    expect(newestEntry(load(`<main><h2>1 Jan 2027</h2><h2>2 Dec 2026</h2><h2>1 Dec 2026</h2></main>`), "2026-12-24")?.date).toBe("2026-12-02");
+  });
+});
+
+describe("who a page names", () => {
+  const on = (html: string) => founderOn(load(html), "Ada One");
+  it("accepts an author, or a name next to a role", () => {
+    expect(on(`<meta name="author" content="Ada One"><main>Hi</main>`)).toBe("wrote");
+    expect(on(`<main><p>By Ada One</p></main>`)).toBe("wrote");
+    expect(on(`<main><b>Ada One</b><i>Co-founder &amp; CEO</i></main>`)).toBe("named");
+  });
+  it("does not accept a name alone, part of a name, or hidden scripts", () => {
+    expect(on(`<main><p>Thanks to Ada One for the photo.</p></main>`)).toBeNull();
+    expect(on(`<main><p>CEO Ada Onerous spoke.</p></main>`)).toBeNull();
+    expect(on(`<main><p>Hi</p><script>"Ada One, CEO"</script></main>`)).toBeNull();
+  });
+  it("sees when a founder's own profile says they left", () => {
+    expect(saysTheyLeft("Running Bernie. Previously co-founder of Acme.", "Acme")).toBe(true);
+    expect(saysTheyLeft("Former Co-Founder & CTO at Acme", "Acme")).toBe(true);
+    expect(saysTheyLeft("Co-founder of Acme. Previously engineer at Stripe.", "Acme")).toBe(false);
+    expect(saysTheyLeft("Previously founder of Zed. Now building Acme.", "Acme")).toBe(false);
+    expect(saysTheyLeft("Previously co-founder of Acmeville", "Acme")).toBe(false);
+  });
+});
+
+describe("robots.txt", () => {
+  it("follows the group for this check, then the longest rule", () => {
+    const all = robotsRules("User-agent: *\nDisallow: /private\nAllow: /private/blog\nDisallow: /*.json$");
+    expect(["/", "/private/x", "/private/blog/a", "/a.json", "/a.json?x"].map(all)).toEqual([true, false, true, false, true]);
+    const mine = robotsRules("User-agent: *\nDisallow:\n\nUser-agent: Other\nUser-agent: StillPluggedBot\nDisallow: /");
+    expect(mine("/blog")).toBe(false);
+    expect(robotsRules("")("/blog")).toBe(true);
+  });
+});
+
+describe("what is already known", () => {
+  const fact = (over: Partial<SavedFact>): SavedFact => ({
+    type: "company_activity", founder: null, source_url: "https://acme.com/blog/a", page_date: "2026-11-01", checked_on: "2026-12-24", status: "used", ...over,
+  });
+  it("uses the newest fact in use, and the day checked for undated changes", () => {
+    const known = knownFrom([
+      fact({}), fact({ page_date: "2026-12-01" }), fact({ page_date: "2026-12-20", status: "left_out" }),
+      fact({ type: "founder_seen", founder: "Ada One", page_date: "2026-10-01" }), fact({ type: "founder_moved", founder: "Bo Two", page_date: null }),
+    ]);
+    expect(known).toEqual({
+      companyLastActive: "2026-12-01", founderLastSeen: { "Ada One": "2026-10-01" },
+      changes: [{ type: "founder_moved", founder: "Bo Two", date: "2026-12-24" }],
+    });
+  });
+  it("remembers the oldest date a page was saved with, even when it was left out", () => {
+    expect(datesByPage([fact({}), fact({ page_date: "2026-10-01", status: "left_out" })]).get("https://acme.com/blog/a")).toBe("2026-10-01");
+  });
+});
