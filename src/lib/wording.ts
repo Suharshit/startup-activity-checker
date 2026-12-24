@@ -30,4 +30,10 @@ export function formatDate(date: string, precision: DatePrecision = "day"): stri
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** The same date without its year, for places where the year is already clear. */
+export function formatDayMonth(date: string, precision: DatePrecision = "day"): string {
+  const full = formatDate(date, precision);
+  return precision === "year" ? full : full.replace(/ \d{4}$/, "");
+}
+
 export const siteName = (url: string) => new URL(url).hostname.replace(/^www\./, "");

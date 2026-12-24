@@ -1,4 +1,4 @@
-import { Plug } from "@/components/plug";
+import { Light } from "@/components/light";
 import { Search } from "@/components/search";
 import { getStartups } from "@/lib/data";
 import { LABELS, type Label } from "@/lib/wording";
@@ -9,24 +9,26 @@ export default async function Home() {
   const startups = await getStartups();
   return (
     <>
-      <section className="bg-plug text-black">
-        <div className="mx-auto max-w-3xl px-5 pt-6 pb-14">
-          <Plug label="active_now" className="mb-6 w-full max-w-xs" />
-          <h1 className="text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
+      <section className="bg-band pt-10 pb-12 sm:pt-18 sm:pb-22">
+        <div className="gutter">
+          <h1 className="text-[clamp(2.625rem,6vw,4.25rem)] leading-[1.04] font-bold tracking-[-0.03em] text-balance">
             Is this startup still plugged in?
           </h1>
-          <p className="mt-4 mb-8 max-w-xl text-lg">
+          <p className="mt-5 max-w-130 text-[1.1875rem]">
             Look up a small startup and see when it was last publicly active, with a source for every date.
           </p>
-          <Search startups={startups} />
         </div>
+        <Search startups={startups} />
       </section>
-      <section className="mx-auto max-w-3xl px-5 pt-12">
-        <h2 className="text-2xl font-bold">What the answers mean</h2>
-        <dl className="mt-4 divide-y divide-line">
+      <section className="gutter pt-11 sm:pt-16">
+        <h2 className="mb-5 text-2xl font-bold tracking-tight">What the answers mean</h2>
+        <dl className="divide-y divide-line border-y border-line">
           {SHOWN.map((label) => (
-            <div key={label} className="grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6">
-              <dt className="font-semibold">{LABELS[label].name}</dt>
+            <div key={label} className="grid gap-x-6 gap-y-1 py-4.5 sm:grid-cols-[15rem_1fr]">
+              <dt className="flex items-center gap-3 self-start font-semibold">
+                <Light label={label} className="size-4.5" />
+                {LABELS[label].name}
+              </dt>
               <dd className="text-muted">{LABELS[label].meaning}</dd>
             </div>
           ))}

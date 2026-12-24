@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Plug } from "@/components/plug";
+import { Cord } from "@/components/cord";
+import { Light } from "@/components/light";
 import { getStartup, getStartups, type Fact } from "@/lib/data";
 import { currentNotices } from "@/lib/notices";
 import { formatDate, LABELS, siteName } from "@/lib/wording";
@@ -29,29 +30,28 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
 
   return (
     <article>
-      <div className="bg-plug text-black">
-        <div className="mx-auto grid max-w-3xl items-end gap-6 px-5 pt-6 pb-10 sm:grid-cols-[1fr_16rem]">
-          <div>
-            <h1 className="text-xl font-semibold">
-              {startup.name}
-              {startup.batch && <span className="font-normal"> · YC {startup.batch}</span>}
-            </h1>
-            <p className="mt-2 text-4xl leading-tight font-extrabold text-balance sm:text-5xl">
-              {LABELS[startup.label].name}
-            </p>
-            <p className="mt-3 max-w-lg">{LABELS[startup.label].meaning}</p>
-          </div>
-          <Plug label={startup.label} className="order-first w-full max-w-64 sm:order-none" />
-        </div>
+      <div className="gutter bg-band pt-5 pb-8 sm:pt-10 sm:pb-12">
+        <h1 className="text-xl font-semibold">
+          {startup.name}
+          {startup.batch && <span className="font-normal"> YC {startup.batch}</span>}
+        </h1>
+        <p className="mt-2.5 flex gap-3.5 text-[clamp(2.375rem,6vw,4rem)] leading-[1.04] font-bold tracking-[-0.03em] sm:gap-5">
+          <span className="flex h-[1.04em] items-center">
+            <Light label={startup.label} className="size-7.5 sm:size-10.5" />
+          </span>
+          <span className="min-w-0 text-balance">{LABELS[startup.label].name}</span>
+        </p>
+        <p className="mt-4 max-w-135">{LABELS[startup.label].meaning}</p>
+        <Cord today={startup.today} founderSeen={founderSeen} companyActive={companyActive} />
       </div>
 
-      <div className="mx-auto max-w-3xl px-5">
+      <div className="gutter pt-10">
         {notices.length > 0 && (
-          <section aria-labelledby="notices" className="mt-8 rounded-lg border-2 border-foreground p-5">
-            <h2 id="notices" className="text-lg font-bold">
+          <section aria-labelledby="notices" className="pb-8">
+            <h2 id="notices" className="text-[1.1875rem] font-bold">
               Worth knowing first
             </h2>
-            <ul className="mt-2 space-y-3">
+            <ul className="mt-1.5 space-y-3">
               {notices.map((fact) => (
                 <li key={fact.id}>
                   {fact.summary}. <Source fact={fact} />
@@ -61,7 +61,7 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
           </section>
         )}
 
-        <dl className="mt-8 divide-y divide-line border-y border-line">
+        <dl className="divide-y divide-line border-y border-line">
           <Seen title="Founder last seen" fact={founderSeen} missing="No dated page naming a founder was found" />
           <Seen title="Company last active" fact={companyActive} missing="No dated company activity was found" />
         </dl>
@@ -70,7 +70,7 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
           {startup.founders.length > 0 && <>Founders we looked for: {startup.founders.join(", ")}. </>}
           {startup.lastCheckedOn && <>Last checked on {formatDate(startup.lastCheckedOn)}.</>}
         </p>
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        <ul className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-1 font-medium">
           {startup.website && (
             <li>
               <External href={startup.website}>{siteName(startup.website)}</External>
@@ -80,7 +80,7 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
             <External href={`https://www.ycombinator.com/companies/${startup.slug}`}>YC page</External>
           </li>
           <li>
-            <Link href="/" className="underline underline-offset-4">
+            <Link href="/" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-lit">
               Look up another startup
             </Link>
           </li>
@@ -92,12 +92,12 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
 
 function Seen({ title, fact, missing }: { title: string; fact?: Fact; missing: string }) {
   return (
-    <div className="grid gap-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
+    <div className="grid gap-1 py-5 sm:grid-cols-[12.5rem_1fr] sm:gap-6">
       <dt className="font-semibold">{title}</dt>
       <dd>
         {fact?.date ? (
           <>
-            <p className="text-2xl font-bold">{formatDate(fact.date, fact.precision ?? "day")}</p>
+            <p className="text-2xl font-bold tracking-tight">{formatDate(fact.date, fact.precision ?? "day")}</p>
             <p className="mt-1">
               {fact.summary}. <Source fact={fact} />
             </p>
@@ -121,7 +121,7 @@ function Source({ fact }: { fact: Fact }) {
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+    <a href={href} target="_blank" rel="noreferrer" className="py-2 underline underline-offset-4 hover:text-lit">
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>

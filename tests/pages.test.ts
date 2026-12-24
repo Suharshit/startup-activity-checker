@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { cordMarkers } from "../src/lib/cord";
 import type { Fact } from "../src/lib/data";
 import { currentNotices } from "../src/lib/notices";
 import { searchByName } from "../src/lib/search";
-import { formatDate, siteName } from "../src/lib/wording";
+import { formatDate, formatDayMonth, siteName } from "../src/lib/wording";
 
 describe("search", () => {
   const items = ["Liquid Compute", "Efficient Computation Inc.", "Coupl", "goodfin"].map((name) => ({ name }));
@@ -26,16 +27,41 @@ describe("dates", () => {
     expect(formatDate("2026-12-01", "month")).toBe("December 2026");
     expect(formatDate("2026-01-01", "year")).toBe("2026");
   });
+  it("can leave out the year", () => {
+    expect(formatDayMonth("2026-12-01")).toBe("1 December");
+    expect(formatDayMonth("2026-12-01", "month")).toBe("December");
+    expect(formatDayMonth("2026-01-01", "year")).toBe("2026");
+  });
   it("shows a short site name", () => {
     expect(siteName("https://www.labric.co/blog")).toBe("labric.co");
   });
 });
 
-describe("notices", () => {
-  const fact = (over: Partial<Fact>): Fact => ({
-    id: 1, type: "founder_moved", founderId: 1, founder: "Ada One", summary: "", sourceUrl: "https://example.com",
-    date: "2026-11-01", precision: "day", checkedOn: "2026-12-24", ...over,
+const fact = (over: Partial<Fact>): Fact => ({
+  id: 1, type: "founder_moved", founderId: 1, founder: "Ada One", summary: "", sourceUrl: "https://example.com",
+  date: "2026-11-01", precision: "day", checkedOn: "2026-12-24", ...over,
+});
+
+describe("the 12-month cord", () => {
+  const today = "2026-12-24";
+  const on = (date: string | null) => fact({ date });
+
+  it("puts a year ago at the start and today at the end", () => {
+    expect(cordMarkers(today, on("2025-12-24"), on(today)).map((m) => m.at)).toEqual([0, 100]);
   });
+  it("leaves out dates it cannot show", () => {
+    expect(cordMarkers(today, on("2025-12-23"), on(null))).toEqual([]);
+    expect(cordMarkers(today)).toEqual([]);
+  });
+  it("lights a date from the last 60 days only", () => {
+    expect(cordMarkers(today, on("2026-10-25"), on("2026-10-24")).map((m) => m.recent)).toEqual([true, false]);
+  });
+  it("never runs past today", () => {
+    expect(cordMarkers(today, undefined, on("2026-12-25"))[0].at).toBe(100);
+  });
+});
+
+describe("notices", () => {
   const seen = (over: Partial<Fact>) => fact({ id: 2, type: "founder_seen", ...over });
 
   it("drops a move once that founder is seen in their role again", () => {

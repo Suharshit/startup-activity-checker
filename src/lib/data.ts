@@ -22,6 +22,8 @@ export type Startup = StartupSummary & {
   website: string | null;
   founders: string[];
   lastCheckedOn: string | null;
+  /** The day this page was built, so the 12-month line and the label use the same day. */
+  today: string;
   facts: Fact[];
 };
 
@@ -93,6 +95,7 @@ export async function getStartup(slug: string): Promise<Startup | null> {
     label: status.label as Label,
     founders: [...founderNames.values()],
     lastCheckedOn: s.last_checked_on,
+    today: new Date().toISOString().slice(0, 10),
     facts,
   };
 }
