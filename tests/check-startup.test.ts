@@ -25,8 +25,8 @@ const post = (title: string, date: string, more = "") =>
   `<title>${title} | Acme</title><script type="application/ld+json">{"datePublished":"${date}"}</script><main><h1>${title}</h1>${more}</main>`;
 const yc = (company: object) => `<div data-page='${JSON.stringify({ props: { company } })}'></div>`;
 const active = yc({ ycdc_status: "Active", founders: [{ full_name: "Ada One", founder_bio: "Building Acme" }] });
-const check = (website: string, saved = new Map<string, string>()) =>
-  checkStartup({ slug: "acme", name: "Acme", website, founders: ["Ada One", "Bo Two"] }, today, saved);
+const check = (website: string, saved = new Map<string, string>(), releasePages: string[] = []) =>
+  checkStartup({ slug: "acme", name: "Acme", website, founders: ["Ada One", "Bo Two"], releasePages }, today, saved);
 const short = (found: Found[]) => found.map((f) => [f.type, f.founder, f.pageDate, f.dateDoubt ? "doubt" : "ok"]);
 
 it("follows the site to its blog and reads each post", async () => {
@@ -98,6 +98,32 @@ it("reaches a linked post when the sitemap is full of undated pages", async () =
     "https://www.ycombinator.com/companies/acme": active,
   };
   expect(short((await check("https://help.ai/")).found)).toEqual([["company_activity", null, "2026-12-17", "ok"]]);
+});
+
+it("reads npm and App Store releases, without test builds, even when the site is down", async () => {
+  const npm = "https://www.npmjs.com/package/@acme/kit", app = "https://apps.apple.com/us/app/acme/id42";
+  pages = {
+    "https://down.ai/": 503,
+    "https://registry.npmjs.org/@acme%2fkit": JSON.stringify({
+      time: { created: "2026-01-01T00:00:00Z", modified: "2026-12-24T00:00:00Z", "1.10.0": "2026-11-13T04:21:29Z", "1.9.0": "2026-10-01T00:00:00Z", "1.11.0-dev.1": "2026-12-23T00:00:00Z" },
+    }),
+    "https://itunes.apple.com/lookup?id=42": JSON.stringify({ results: [{ currentVersionReleaseDate: "2026-10-27T17:00:00Z" }] }),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  // A release page keeps its address, so its older saved date is no reason for doubt.
+  const result = await check("https://down.ai/", new Map([[npm, "2026-10-01"]]), [npm, app, "https://news.com/acme"]);
+  expect(result.siteRead).toBe(false);
+  expect(result.found.map((f) => [f.sourceUrl, f.pageDate, f.dateDoubt])).toEqual([[npm, "2026-11-13", undefined], [app, "2026-10-27", undefined]]);
+});
+
+it("reports an app that is gone from the store, and finds nothing because of it", async () => {
+  pages = {
+    "https://gone.ai/": "Hi", "https://itunes.apple.com/lookup?id=43": `{"results":[]}`,
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  const result = await check("https://gone.ai/", new Map(), ["https://apps.apple.com/app/id43"]);
+  expect(result).toMatchObject({ found: [], broke: false });
+  expect(result.errors).toHaveLength(1);
 });
 
 it("doubts a page whose date has moved since it was saved", async () => {

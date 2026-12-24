@@ -6,8 +6,9 @@ import {
   feedLinks, founderOn, isChangelog, isPost, linksOn, listingPages, namesStartup, newestEntry, postKey, postsInFeed, postsOn,
   publishedDate, readYcPage, saysTheyLeft, sitemapEntries, type PageDate, type Post,
 } from "./read-page.ts";
+import { isReleasePage, newestRelease } from "./releases.ts";
 
-export type StartupToCheck = { slug: string; name: string; website: string | null; founders: string[] };
+export type StartupToCheck = { slug: string; name: string; website: string | null; founders: string[]; /** npm and App Store pages that facts in use link to. */ releasePages: string[] };
 export type Found = Candidate & { precision: PageDate["precision"] | null; summary: string };
 export type Result = { found: Found[]; siteRead: boolean; postsRead: number; /** Posts that show no date we can read. */ undated: string[]; errors: string[]; /** Something failed that we did not plan for. */ broke: boolean };
 
@@ -92,6 +93,16 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
       }
     }
   });
+
+  for (const page of startup.releasePages.filter(isReleasePage)) {
+    await attempt(async () => {
+      const { date, summary } = await newestRelease(page);
+      result.found.push({
+        ...base, type: "company_activity", founder: null, sourceUrl: page, sourceKind: "company", namesStartup: true,
+        namesFounder: false, pageDate: date, precision: "day", summary,
+      });
+    });
+  }
 
   await attempt(async () => {
     const page = await fetchPage(`https://www.ycombinator.com/companies/${startup.slug}`);

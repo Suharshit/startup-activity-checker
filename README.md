@@ -36,6 +36,25 @@ Facts that fail are saved with the reason.
 
 Visitors can read published startups and facts in use. Everything else needs the server's secret key.
 
+## Daily check
+
+`.github/workflows/daily-check.yml` runs `daily-check/index.ts` every morning at about 06:47 in India. For each startup it reads:
+
+- the company's own site: its newest posts, found through its blog, feed or sitemap, and its changelog;
+- its YC page, for founders who left and for companies listed as inactive or acquired;
+- the npm packages and App Store apps that a fact in use already links to. Test builds do not count.
+
+It follows robots.txt, waits a second between requests to the same site, and never opens LinkedIn. What it finds goes
+through `src/lib/fact-rules.ts`. It doubts dates when three or more posts share a day, and any others within a week of
+that day, because some sites put new dates on old posts. If a site cannot be read, its facts stay as they were.
+
+`node daily-check/index.ts` is a trial that saves nothing. `--save` writes to the database and needs
+`SUPABASE_SECRET_KEY`, which is kept only in the repository's GitHub secrets. A push to the `daily-check` branch runs
+the trial on GitHub. The logs are public, so a claim that a founder left or a company closed is not printed until it
+is proven.
+
+GitHub turns the schedule off after 60 days without any activity in a public repository.
+
 ## Run it
 
 ```bash

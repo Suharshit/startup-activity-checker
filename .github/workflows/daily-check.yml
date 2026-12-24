@@ -1,6 +1,12 @@
 name: Daily check
 
 on:
+  schedule:
+    # 06:47 in India. GitHub may start it a little late.
+    - cron: "17 1 * * *"
+  # The "Run workflow" button on GitHub.
+  workflow_dispatch:
+  # Pushing to this branch only does a trial, which saves nothing and has no secret key.
   push:
     branches: [daily-check]
 
@@ -8,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: daily-check
+  group: daily-check-${{ github.event_name == 'push' && 'trial' || 'save' }}
 
 jobs:
   check:
@@ -18,10 +24,19 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://aoeynqmdyfihezhmctku.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_R8oZro0tyCtwYZLL21FWgQ_enykXP81
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Fixed to exact versions, because this job can write to the database.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: node daily-check/index.ts
+      - run: npm ci --ignore-scripts
+      - name: Trial
+        if: github.event_name == 'push'
+        run: node daily-check/index.ts
+      - name: Check and save
+        if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+        run: node daily-check/index.ts --save
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

@@ -53,7 +53,8 @@ async function check(row: Row): Promise<Checked> {
   const names = new Map(row.founders.map((f) => [f.id, f.name as string]));
   const saved = row.facts.map((f) => ({ ...f, founder: names.get(f.founder_id) ?? null })) as SavedFact[];
   const known = knownFrom(saved);
-  const result = await checkStartup({ ...row, founders: [...names.values()] }, today, datesByPage(saved));
+  const releasePages = [...new Set(saved.filter((f) => f.status === "used").map((f) => f.source_url))];
+  const result = await checkStartup({ ...row, founders: [...names.values()], releasePages }, today, datesByPage(saved));
   const decisions = decideFacts(result.found, known);
 
   if (save) {
