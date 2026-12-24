@@ -65,6 +65,7 @@ describe("labels", () => {
   it("ignores left-out and hidden facts, and facts dated after the chosen day", async () => {
     await addFact({ type: "company_activity", date: "2026-12-20", status: "left_out" });
     await addFact({ type: "company_activity", date: "2026-12-19", status: "hidden" });
+    await addFact({ type: "company_activity", date: "2026-12-21", status: "older" });
     await addFact({ type: "company_activity", date: "2026-12-18" });
     expect(await labelOn("2026-12-17")).toBe("no_recent_activity");
     expect(await labelOn()).toBe("active_now");

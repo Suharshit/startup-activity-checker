@@ -161,7 +161,7 @@
     "summary": "Research post by Jeevan Jutla",
     "source": "https://www.gecko.security/blog/research",
     "checked": "2026-12-24",
-    "status": "left_out",
+    "status": "older",
     "reason": "Older than a founder fact already in use"
   },
   {
@@ -271,7 +271,7 @@
     "summary": "News article names Anna Joo Fee as founder and CEO",
     "source": "https://www.financial-planning.com/news/private-market-deals-still-depend-on-relationships-not-ai-says-wealthtech-ceo",
     "checked": "2026-12-24",
-    "status": "left_out",
+    "status": "older",
     "reason": "Older than a founder fact already in use"
   },
   {

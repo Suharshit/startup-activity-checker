@@ -44,7 +44,7 @@ it("follows the site to its blog and reads each post", async () => {
     ["company_activity", null, "2026-12-17", "ok"], ["company_activity", null, "2026-11-01", "ok"], ["founder_seen", "Ada One", "2026-11-01", "ok"],
   ]);
   const decisions = decideFacts(result.found, { founderLastSeen: {}, companyLastActive: "2026-12-01", changes: [] });
-  expect(decisions.map((d) => d.status)).toEqual(["used", "left_out", "used"]);
+  expect(decisions.map((d) => d.status)).toEqual(["used", "older", "used"]);
 });
 
 it("doubts dates that a site sets by itself", async () => {
@@ -124,6 +124,21 @@ it("reports an app that is gone from the store, and finds nothing because of it"
   const result = await check("https://gone.ai/", new Map(), ["https://apps.apple.com/app/id43"]);
   expect(result).toMatchObject({ found: [], broke: false });
   expect(result.errors).toHaveLength(1);
+});
+
+it("keeps titles, YC's founder links, and an older post about a release", async () => {
+  const names = ["a", "b", "c", "d", "e", "f", "g", "introducing-kit"];
+  pages = {
+    "https://ship.ai/": names.map((n, i) => `<div><a href="/blog/${n}">x</a><i>2026-${String(12 - i).padStart(2, "0")}-01</i></div>`).join(""),
+    ...Object.fromEntries(names.map((n, i) => [`https://ship.ai/blog/${n}`, post(n === "introducing-kit" ? "Introducing Kit" : `Post ${n}`, `2026-${String(12 - i).padStart(2, "0")}-01`)])),
+    "https://www.ycombinator.com/companies/acme": yc({ ycdc_status: "Active", founders: [
+      { full_name: "Ada One", founder_bio: "", linkedin_url: "https://linkedin.com/in/ada-one/?x=1" }, { full_name: "Bo Two", linkedin_url: "https://evil.com/in/bo" },
+    ] }),
+  };
+  const result = await check("https://ship.ai/");
+  expect(result.found.map((f) => f.title)).toEqual(["Post a", "Post b", "Post c", "Post d", "Post e", "Post f", "Introducing Kit"]);
+  expect([...result.founderLinks]).toEqual([["Ada One", "https://www.linkedin.com/in/ada-one"]]);
+  expect(asked.some((url) => url.includes("linkedin"))).toBe(false);
 });
 
 it("doubts a page whose date has moved since it was saved", async () => {

@@ -12,6 +12,7 @@ export type Fact = {
   founderId: number | null;
   founder: string | null;
   summary: string;
+  title: string | null;
   sourceUrl: string;
   date: string | null;
   precision: DatePrecision | null;
@@ -20,7 +21,7 @@ export type Fact = {
 
 export type Startup = StartupSummary & {
   website: string | null;
-  founders: string[];
+  founders: { name: string; linkedin: string | null }[];
   lastCheckedOn: string | null;
   /** The day this page was built, so the 12-month line and the label use the same day. */
   today: string;
@@ -59,8 +60,8 @@ export async function getStartup(slug: string): Promise<Startup | null> {
   const { data: s } = await db
     .from("startups")
     .select(
-      `id, slug, name, website, yc_batch, last_checked_on, founders (id, name),
-       facts (id, type, founder_id, summary, source_url, page_date, date_precision, checked_on)`,
+      `id, slug, name, website, yc_batch, last_checked_on, founders (id, name, linkedin_url),
+       facts (id, type, founder_id, summary, title, source_url, page_date, date_precision, checked_on)`,
     )
     .eq("slug", slug)
     .maybeSingle()
@@ -80,6 +81,7 @@ export async function getStartup(slug: string): Promise<Startup | null> {
     founderId: f.founder_id,
     founder: founderNames.get(f.founder_id) ?? null,
     summary: f.summary,
+    title: f.title,
     sourceUrl: f.source_url,
     date: f.page_date,
     precision: f.date_precision as DatePrecision | null,
@@ -93,7 +95,7 @@ export async function getStartup(slug: string): Promise<Startup | null> {
     batch: s.yc_batch,
     website: s.website,
     label: status.label as Label,
-    founders: [...founderNames.values()],
+    founders: s.founders.map((f) => ({ name: f.name, linkedin: f.linkedin_url })),
     lastCheckedOn: s.last_checked_on,
     today: new Date().toISOString().slice(0, 10),
     facts,

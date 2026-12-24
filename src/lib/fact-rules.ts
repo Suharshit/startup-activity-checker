@@ -29,7 +29,7 @@ export type Known = {
   changes: { type: FactType; founder: string | null; date: string }[];
 };
 
-export type Decision = { status: "used" | "left_out"; reason: string };
+export type Decision = { /** "older" passed every test, but something newer is already in use. */ status: "used" | "older" | "left_out"; reason: string };
 
 const CLOSE_SOURCES: SourceKind[] = ["company", "founder", "new_employer"];
 
@@ -40,6 +40,7 @@ const needsFounder = (type: FactType) => type === "founder_seen" || type === "fo
 const dateOf = (c: Candidate) => c.pageDate ?? (isImportant(c.type) ? c.checkedOn : null);
 
 const leaveOut = (reason: string): Decision => ({ status: "left_out", reason });
+const older = (reason: string): Decision => ({ status: "older", reason });
 const putIn = (reason: string): Decision => ({ status: "used", reason });
 
 const latest = (dates: string[]) => dates.reduce<string | null>((a, b) => (a && a > b ? a : b), null);
@@ -94,12 +95,12 @@ export function decideFacts(candidates: Candidate[], known: Known): Decision[] {
       } else if (disprovesMove) {
         decisions.set(c, putIn("Shows the founder in their role after an earlier report that they had left"));
       } else {
-        decisions.set(c, leaveOut("Not newer than a founder fact already in use"));
+        decisions.set(c, older("Not newer than a founder fact already in use"));
       }
       if (disprovesMove) disproved.add(c.founder!);
     } else if (c.type === "company_activity") {
       if (companyLast && c.pageDate! <= companyLast) {
-        decisions.set(c, leaveOut("Not newer than a company fact already in use"));
+        decisions.set(c, older("Not newer than a company fact already in use"));
       } else {
         companyLast = c.pageDate;
         decisions.set(c, putIn("Sets the date the company was last active"));

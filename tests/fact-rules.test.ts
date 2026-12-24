@@ -41,13 +41,13 @@ describe("is it dated, and about the right people?", () => {
 describe("does it change the answer?", () => {
   it("keeps only the newest page, whatever order they were found in", () => {
     const older = page({ pageDate: "2026-03-01" });
-    expect(statuses([older, page()])).toEqual(["left_out", "used"]);
-    expect(statuses([page(), older])).toEqual(["used", "left_out"]);
+    expect(statuses([older, page()])).toEqual(["older", "used"]);
+    expect(statuses([page(), older])).toEqual(["used", "older"]);
   });
 
   it("leaves out a page that is no newer than what is known", () => {
     const known: Known = { founderLastSeen: { "Bo Two": "2026-12-01" }, companyLastActive: "2026-12-01", changes: [] };
-    expect(statuses([page(), post()], known)).toEqual(["left_out", "left_out"]);
+    expect(statuses([page(), post()], known)).toEqual(["older", "older"]);
     expect(statuses([page({ pageDate: "2026-12-02" }), post({ pageDate: "2026-12-02" })], known)).toEqual(["used", "used"]);
   });
 
@@ -58,7 +58,7 @@ describe("does it change the answer?", () => {
       changes: [{ type: "founder_moved", founder: "Ada One", date: "2026-11-01" }],
     };
     expect(statuses([page()], known)).toEqual(["used"]);
-    expect(statuses([page({ pageDate: "2026-10-01" })], known)).toEqual(["left_out"]);
+    expect(statuses([page({ pageDate: "2026-10-01" })], known)).toEqual(["older"]);
   });
 });
 
@@ -85,7 +85,7 @@ describe("important changes need stronger proof", () => {
   it("rejects a move when that founder was seen in their role later, even if the sighting is not shown", () => {
     const old = move({ sourceKind: "founder", pageDate: "2026-11-01" });
     const coFounder = page({ founder: "Bo Two", pageDate: "2026-12-20" });
-    expect(statuses([old, page(), coFounder])).toEqual(["left_out", "left_out", "used"]);
+    expect(statuses([old, page(), coFounder])).toEqual(["left_out", "older", "used"]);
     expect(statuses([old, coFounder])).toEqual(["used", "used"]);
   });
 

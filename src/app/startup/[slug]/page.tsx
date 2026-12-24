@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { Cord } from "@/components/cord";
 import { Light } from "@/components/light";
 import { RequestForm } from "@/components/request-form";
+import { lastShipped, recentActivity } from "@/lib/activity";
+import { yearBefore } from "@/lib/cord";
 import { getStartup, getStartups, type Fact } from "@/lib/data";
 import { currentNotices } from "@/lib/notices";
 import { formatDate, LABELS, siteName } from "@/lib/wording";
@@ -28,6 +31,8 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
   const notices = currentNotices(startup.facts);
   const founderSeen = startup.facts.find((f) => f.type === "founder_seen");
   const companyActive = startup.facts.find((f) => f.type === "company_activity");
+  const shipped = lastShipped(startup.facts);
+  const recent = recentActivity(startup.facts, yearBefore(startup.today));
 
   return (
     <article>
@@ -65,10 +70,51 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
         <dl className="divide-y divide-line border-y border-line">
           <Seen title="Founder last seen" fact={founderSeen} missing="No dated page naming a founder was found" />
           <Seen title="Company last active" fact={companyActive} missing="No dated company activity was found" />
+          {shipped && <Seen title="Last thing shipped" fact={shipped} missing="" />}
         </dl>
 
+        {recent.length > 1 && (
+          <section aria-labelledby="recent" className="pt-10">
+            <h2 id="recent" className="text-2xl font-bold tracking-tight">
+              Recent activity
+            </h2>
+            <ul className="mt-3">
+              {recent.map((fact) => (
+                <li key={fact.id} className="grid gap-x-6 py-2.5 sm:grid-cols-[12.5rem_1fr]">
+                  <span className="text-muted">{formatDate(fact.date!, fact.precision ?? "day")}</span>
+                  <span className="min-w-0 wrap-anywhere">
+                    <External href={fact.sourceUrl}>{fact.title ?? fact.summary}</External>
+                    <span className="text-muted"> {siteName(fact.sourceUrl)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <p className="mt-6 text-muted">
-          {startup.founders.length > 0 && <>Founders we looked for: {startup.founders.join(", ")}. </>}
+          {startup.founders.length > 0 && (
+            <>
+              Founders we looked for:{" "}
+              {startup.founders.map(({ name, linkedin }, i) => (
+                <Fragment key={name}>
+                  {i > 0 && ", "}
+                  {name}
+                  {linkedin && (
+                    <>
+                      {" "}
+                      (
+                      <External href={linkedin}>
+                        <span className="sr-only">{name} on </span>LinkedIn
+                      </External>
+                      )
+                    </>
+                  )}
+                </Fragment>
+              ))}
+              .{" "}
+            </>
+          )}
           {startup.lastCheckedOn && <>Last checked on {formatDate(startup.lastCheckedOn)}.</>}
         </p>
         <ul className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-1 font-medium">
@@ -118,7 +164,7 @@ function Seen({ title, fact, missing }: { title: string; fact?: Fact; missing: s
           <>
             <p className="text-2xl font-bold tracking-tight">{formatDate(fact.date, fact.precision ?? "day")}</p>
             <p className="mt-1">
-              {fact.summary}. <Source fact={fact} />
+              {fact.title ? `${fact.summary}: “${fact.title}”` : fact.summary}. <Source fact={fact} />
             </p>
           </>
         ) : (

@@ -1,19 +1,22 @@
 // Looks at one startup's own site and its YC page, and lists the possible facts it finds.
 import { load } from "cheerio";
+import { isRelease } from "../src/lib/activity.ts";
 import type { Candidate } from "../src/lib/fact-rules.ts";
 import { CouldNotCheck, fetchPage, sitemaps } from "./fetch-page.ts";
 import {
   feedLinks, founderOn, isChangelog, isPost, linksOn, listingPages, namesStartup, newestEntry, postKey, postsInFeed, postsOn,
-  publishedDate, readYcPage, saysTheyLeft, sitemapEntries, type PageDate, type Post,
+  publishedDate, readYcPage, saysTheyLeft, sitemapEntries, titleOf, type PageDate, type Post,
 } from "./read-page.ts";
 import { isReleasePage, newestRelease } from "./releases.ts";
 
 export type StartupToCheck = { slug: string; name: string; website: string | null; founders: string[]; /** npm and App Store pages that facts in use link to. */ releasePages: string[] };
-export type Found = Candidate & { precision: PageDate["precision"] | null; summary: string };
-export type Result = { found: Found[]; siteRead: boolean; postsRead: number; /** Posts that show no date we can read. */ undated: string[]; errors: string[]; /** Something failed that we did not plan for. */ broke: boolean };
+export type Found = Candidate & { precision: PageDate["precision"] | null; summary: string; title: string | null };
+export type Result = { found: Found[]; /** LinkedIn addresses that the YC page gives, by founder name. */ founderLinks: Map<string, string>; siteRead: boolean; postsRead: number; /** Posts that show no date we can read. */ undated: string[]; errors: string[]; /** Something failed that we did not plan for. */ broke: boolean };
 
 const DATED_POSTS = 6;
 const MOST_TO_OPEN = 12;
+/** When none of the newest posts is about a release, this many older ones that look like it are opened too. */
+const RELEASES_TO_OPEN = 3;
 /** This many posts with the same day suggests that the site puts new dates on old posts. */
 const SAME_DAY = 3;
 /** Its other dates from around that day are doubted too, because such an update can take a few days. */
@@ -21,7 +24,7 @@ const DAYS_AROUND = 7;
 
 /** `savedDates` holds the date each page had when it was saved before. */
 export async function checkStartup(startup: StartupToCheck, today: string, savedDates: Map<string, string>): Promise<Result> {
-  const result: Result = { found: [], siteRead: false, postsRead: 0, undated: [], errors: [], broke: false };
+  const result: Result = { found: [], founderLinks: new Map(), siteRead: false, postsRead: 0, undated: [], errors: [], broke: false };
   const attempt = async <T>(work: () => Promise<T>): Promise<T | null> => {
     try {
       return await work();
@@ -43,7 +46,7 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
     for (const { url, date } of changelogs.filter((c) => c.date.date <= today)) {
       result.found.push({
         ...base, type: "company_activity", founder: null, sourceUrl: url, sourceKind: "company", namesStartup: true,
-        namesFounder: false, pageDate: date.date, precision: date.precision, summary: "New entry in the company's changelog",
+        namesFounder: false, pageDate: date.date, precision: date.precision, summary: "New entry in the company's changelog", title: null,
       });
     }
 
@@ -51,16 +54,23 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
     for (const { found } of posts) if (found?.precision === "day") perDay.set(found.date, (perDay.get(found.date) ?? 0) + 1);
 
     const opened: { post: Post; date: PageDate | null; page: ReturnType<typeof load> }[] = [];
-    for (const post of posts.slice(0, MOST_TO_OPEN)) {
-      if (opened.filter((o) => o.date).length >= DATED_POSTS) break;
+    const open = async (post: Post) => {
       const page = await attempt(() => fetchPage(post.url));
-      if (!page) continue;
+      if (!page) return;
       const $ = load(page.body);
       const own = publishedDate($);
       // The older of the two, for the same reason as inside publishedDate.
       const date = own && post.found ? (post.found.date < own.date && post.found.precision === "day" ? post.found : own) : (own ?? post.found);
       if (!post.found && date?.precision === "day") perDay.set(date.date, (perDay.get(date.date) ?? 0) + 1);
       opened.push({ post: { ...post, url: page.url }, date, page: $ });
+    };
+    const first = posts.slice(0, MOST_TO_OPEN);
+    let next = 0;
+    while (next < first.length && opened.filter((o) => o.date).length < DATED_POSTS) await open(first[next++]);
+    if (!opened.some((o) => o.date && isRelease({ sourceUrl: o.post.url, title: titleOf(o.page, startup.name) }))) {
+      const words = (post: Post) => (new URL(post.url).pathname.split("/").filter(Boolean).at(-1) ?? "").replace(/[-_]+/g, " ");
+      const releases = posts.slice(next).filter((p) => isRelease({ sourceUrl: "", title: words(p) }));
+      for (const post of releases.slice(0, RELEASES_TO_OPEN)) await open(post);
     }
     result.postsRead = opened.length;
     result.undated = opened.filter((o) => !o.date).map((o) => o.post.url);
@@ -78,7 +88,7 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
             : undefined;
       const shared = {
         ...base, sourceUrl: post.url, sourceKind: "company" as const, pageDate: date.date, precision: date.precision, dateDoubt,
-        namesStartup: namesStartup(page, startup.name),
+        namesStartup: namesStartup(page, startup.name), title: titleOf(page, startup.name),
       };
       result.found.push({
         ...shared, type: "company_activity", founder: null, namesFounder: false, summary: "Post published on the company site",
@@ -96,10 +106,10 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
 
   for (const page of startup.releasePages.filter(isReleasePage)) {
     await attempt(async () => {
-      const { date, summary } = await newestRelease(page);
+      const { date, summary, title } = await newestRelease(page);
       result.found.push({
         ...base, type: "company_activity", founder: null, sourceUrl: page, sourceKind: "company", namesStartup: true,
-        namesFounder: false, pageDate: date, precision: "day", summary,
+        namesFounder: false, pageDate: date, precision: "day", summary, title,
       });
     });
   }
@@ -108,9 +118,10 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
     const page = await fetchPage(`https://www.ycombinator.com/companies/${startup.slug}`);
     const yc = readYcPage(load(page.body));
     if (!yc) throw new CouldNotCheck(`${page.url}: the company record was not found on the page`);
-    const change = { ...base, sourceUrl: page.url, pageDate: null, precision: null, namesStartup: true };
-    for (const { name, bio } of yc.founders) {
+    const change = { ...base, sourceUrl: page.url, pageDate: null, precision: null, title: null, namesStartup: true };
+    for (const { name, bio, linkedin } of yc.founders) {
       const founder = startup.founders.find((f) => f === name.trim());
+      if (founder && linkedin) result.founderLinks.set(founder, linkedin);
       if (founder && saysTheyLeft(bio, startup.name)) {
         result.found.push({
           ...change, type: "founder_moved", founder, sourceKind: "founder", namesFounder: true,

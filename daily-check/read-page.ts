@@ -41,6 +41,19 @@ function textOf($: CheerioAPI, within: string | Cheerio<never>): string {
   return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
+/** The title of a post, without the site's name at the end. */
+export function titleOf($: CheerioAPI, startup: string): string | null {
+  const tidy = (text: string | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
+  const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  let title = tidy($('meta[property="og:title"]').first().attr("content")) || tidy($("h1").first().text()) || tidy($("title").first().text());
+  for (;;) {
+    const [, start, end] = /^(.*\S)\s+[|–—·-]\s+([^|–—·]+)$/.exec(title) ?? [];
+    if (!end || !(plain(end).startsWith(plain(startup)) || /^blog$/i.test(end))) break;
+    title = start;
+  }
+  return title && title.length <= 300 && plain(title) !== plain(startup) ? title : null;
+}
+
 /** Every object inside the page's structured data. */
 function structuredData($: CheerioAPI): Record<string, unknown>[] {
   const all: Record<string, unknown>[] = [];
@@ -242,7 +255,13 @@ export function namesStartup($: CheerioAPI, startup: string): boolean {
   return mentions(text, startup.replace(/,?\s+(inc|labs|ai)\.?$/i, "")) || mentions(text, startup);
 }
 
-export type YcPage = { status: string | null; founders: { name: string; bio: string }[] };
+export type YcPage = { status: string | null; founders: { name: string; bio: string; linkedin: string | null }[] };
+
+/** The plain address of a LinkedIn profile. We only link to it and never open it. */
+export function profileLink(address: unknown): string | null {
+  const name = typeof address === "string" ? /^(?:https?:\/\/)?(?:[a-z]+\.)?linkedin\.com\/in\/([^/?#\s]+)/i.exec(address.trim())?.[1] : null;
+  return name ? `https://www.linkedin.com/in/${name}` : null;
+}
 
 /** YC pages carry their company record as JSON. */
 export function readYcPage($: CheerioAPI): YcPage | null {
@@ -255,6 +274,7 @@ export function readYcPage($: CheerioAPI): YcPage | null {
         founders: (company.founders ?? []).map((f: Record<string, unknown>) => ({
           name: String(f.full_name ?? ""),
           bio: String(f.founder_bio ?? ""),
+          linkedin: profileLink(f.linkedin_url),
         })),
       };
     } catch {

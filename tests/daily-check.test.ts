@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { robotsRules } from "../daily-check/fetch-page";
 import { datesByPage, knownFrom, type SavedFact } from "../daily-check/known";
 import {
-  founderOn, isPost, listingPages, newestEntry, onSite, parseDate, postsInFeed, postsOn, publishedDate, saysTheyLeft, sitemapEntries,
+  founderOn, isPost, listingPages, newestEntry, onSite, parseDate, postsInFeed, postsOn, publishedDate, saysTheyLeft, sitemapEntries, titleOf,
 } from "../daily-check/read-page";
 
 const site = new URL("https://www.acme.com/");
@@ -81,6 +81,16 @@ describe("who a page names", () => {
     expect(saysTheyLeft("Co-founder of Acme. Previously engineer at Stripe.", "Acme")).toBe(false);
     expect(saysTheyLeft("Previously founder of Zed. Now building Acme.", "Acme")).toBe(false);
     expect(saysTheyLeft("Previously co-founder of Acmeville", "Acme")).toBe(false);
+  });
+});
+
+describe("titles", () => {
+  it("drops the site's name but keeps the rest", () => {
+    const title = (text: string) => titleOf(load(`<title>${text}</title>`), "Acme");
+    expect(title("Kit – a new tool | Acme")).toBe("Kit – a new tool");
+    expect(title("Kit | Blog | Acme AI")).toBe("Kit");
+    expect(title("Acme")).toBeNull();
+    expect(titleOf(load(`<meta property="og:title" content="Best"><h1>Other</h1>`), "Acme")).toBe("Best");
   });
 });
 

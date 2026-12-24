@@ -16,7 +16,7 @@ const AT_ONCE = 5;
 
 const { data: startups } = await db
   .from("startups")
-  .select("id, slug, name, website, founders (id, name), facts (type, founder_id, source_url, page_date, checked_on, status)")
+  .select("id, slug, name, website, founders (*), facts (*)")
   .eq("published", true)
   .order("name")
   .throwOnError();
@@ -61,9 +61,9 @@ async function check(row: Row): Promise<Checked> {
     const ids = new Map(row.founders.map((f) => [f.name as string, f.id]));
     const rows = result.found
       .map((f, i) => ({ f, decision: decisions[i] }))
-      .filter(({ f, decision }) => decision.status === "used" || isNews(f, known))
+      .filter(({ f, decision }) => decision.status !== "left_out" || isNews(f, known))
       .map(({ f, decision }) => ({
-        startup_id: row.id, founder_id: f.founder ? ids.get(f.founder) : null, type: f.type, summary: f.summary,
+        startup_id: row.id, founder_id: f.founder ? ids.get(f.founder) : null, type: f.type, summary: f.summary, title: f.title,
         source_url: f.sourceUrl, page_date: f.pageDate, date_precision: f.precision, checked_on: f.checkedOn, ...decision,
       }))
       // The table refuses future dates.
@@ -72,6 +72,15 @@ async function check(row: Row): Promise<Checked> {
       await db.from("facts")
         .upsert(rows, { onConflict: "startup_id,founder_id,type,source_url,page_date", ignoreDuplicates: true })
         .throwOnError();
+    }
+    // Facts saved before titles were kept get theirs now.
+    for (const old of row.facts.filter((f) => !f.title)) {
+      const title = result.found.find((f) => f.sourceUrl === old.source_url && f.pageDate === old.page_date && f.title)?.title;
+      if (title) await db.from("facts").update({ title }).eq("id", old.id).throwOnError();
+    }
+    for (const founder of row.founders) {
+      const link = result.founderLinks.get(founder.name);
+      if (link && link !== founder.linkedin_url) await db.from("founders").update({ linkedin_url: link }).eq("id", founder.id).throwOnError();
     }
     // The page only says "last checked" for a day when the startup's own site could be read.
     if (result.siteRead) await db.from("startups").update({ last_checked_on: today }).eq("id", row.id).throwOnError();
@@ -108,8 +117,9 @@ function report() {
         lines.push("- leave out one unproven change (details are not printed)");
         return;
       }
-      lines.push(`- ${status === "used" ? "**USE**" : "leave out"} ${f.pageDate ?? "no date"} ${f.type}${f.founder ? ` (${f.founder})` : ""}: ${f.summary}. ${f.sourceUrl} [${reason}]`);
+      lines.push(`- ${{ used: "**USE**", older: "older", left_out: "leave out" }[status]} ${f.pageDate ?? "no date"} ${f.type}${f.founder ? ` (${f.founder})` : ""}: ${f.summary}. ${f.sourceUrl} [${reason}]${f.title ? ` "${f.title}"` : ""}`);
     });
+    if (result.founderLinks.size > 0) lines.push(`- founder links: ${[...result.founderLinks].map(([name, link]) => `${name} ${link}`).join(", ")}`);
     result.undated.forEach((u) => lines.push(`- no date found on ${u}`));
     result.errors.forEach((e) => lines.push(`- could not check ${e}`));
     lines.push("");

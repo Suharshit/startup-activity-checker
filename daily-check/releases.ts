@@ -2,7 +2,7 @@
 // that a fact in use already links to, so each was matched to its startup before.
 import { CouldNotCheck, fetchPage } from "./fetch-page.ts";
 
-type Release = { date: string; summary: string };
+type Release = { date: string; summary: string; title: string | null };
 
 const npmPackage = (page: string) => /^https:\/\/www\.npmjs\.com\/package\/((?:@[^/?#]+\/)?[^/?#]+)\/?$/.exec(page)?.[1];
 const appId = (page: string) => /^https:\/\/apps\.apple\.com\/(?:[^?#]*\/)?id(\d+)\/?$/.exec(page)?.[1];
@@ -15,12 +15,18 @@ export async function newestRelease(page: string): Promise<Release> {
     const address = `https://registry.npmjs.org/${name.replace("/", "%2f")}`;
     const { time } = await readJson<{ time?: Record<string, string> }>(address);
     // Test builds, such as 1.2.0-beta.1, are often published by a machine, so only finished versions count.
-    const dates = Object.entries(time ?? {}).filter(([version]) => /^\d+\.\d+\.\d+$/.test(version)).map(([, date]) => date);
-    return { date: day(dates.sort().at(-1), address), summary: `New version of ${name} released on npm` };
+    const newest = Object.entries(time ?? {})
+      .filter(([version]) => /^\d+\.\d+\.\d+$/.test(version))
+      .reduce<[string, string] | null>((a, b) => (a && a[1] > b[1] ? a : b), null);
+    return { date: day(newest?.[1], address), summary: `New version of ${name} released on npm`, title: `${name} ${newest?.[0]}` };
   }
   const address = `https://itunes.apple.com/lookup?id=${appId(page)}`;
-  const { results } = await readJson<{ results?: { currentVersionReleaseDate?: string }[] }>(address);
-  return { date: day(results?.[0]?.currentVersionReleaseDate, address), summary: "App updated on the App Store" };
+  const { results } = await readJson<{ results?: { currentVersionReleaseDate?: string; trackName?: string; version?: string }[] }>(address);
+  const app = results?.[0];
+  return {
+    date: day(app?.currentVersionReleaseDate, address), summary: "App updated on the App Store",
+    title: app?.trackName && app.version ? `${app.trackName} ${app.version}` : null,
+  };
 }
 
 async function readJson<T>(address: string): Promise<T> {
