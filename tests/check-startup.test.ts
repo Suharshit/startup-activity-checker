@@ -88,6 +88,18 @@ it("keeps looking past posts without a date, and lists them", async () => {
   expect(short(result.found)).toEqual([["company_activity", null, "2026-12-20", "ok"]]);
 });
 
+it("reaches a linked post when the sitemap is full of undated pages", async () => {
+  const help = Array.from({ length: 20 }, (_, i) => `https://help.ai/blog/info/${i}`);
+  pages = {
+    "https://help.ai/": `<a href="/blog/real">Real</a>`,
+    "https://help.ai/sitemap.xml": `<urlset>${help.map((u) => `<url><loc>${u}</loc><lastmod>2026-12-24</lastmod></url>`).join("")}</urlset>`,
+    ...Object.fromEntries(help.map((u) => [u, "<main>Help</main>"])),
+    "https://help.ai/blog/real": post("Real", "2026-12-17"),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  expect(short((await check("https://help.ai/")).found)).toEqual([["company_activity", null, "2026-12-17", "ok"]]);
+});
+
 it("doubts a page whose date has moved since it was saved", async () => {
   pages = {
     "https://three.ai/": `<a href="/blog/a">a</a>`,

@@ -124,11 +124,11 @@ async function findPosts(homeUrl: string, body: string, attempt: <T>(work: () =>
   const site = new URL(homeUrl);
   const $home = load(body);
   const links = linksOn($home, homeUrl);
-  const posts = new Map<string, Post & { changed: string }>();
-  const add = (post: Post, changed = "") => {
+  const posts = new Map<string, Post & { changed: string; linked: boolean }>();
+  const add = (post: Post, changed = "", linked = true) => {
     const id = postKey(post.url);
     const known = posts.get(id);
-    posts.set(id, { url: known?.url ?? post.url, found: known?.found ?? post.found, changed: known?.changed || changed });
+    posts.set(id, { url: known?.url ?? post.url, found: known?.found ?? post.found, changed: known?.changed || changed, linked: linked || known?.linked === true });
   };
   const changelogs: { url: string; date: PageDate }[] = [];
   const feeds = new Set(feedLinks($home, homeUrl));
@@ -155,7 +155,7 @@ async function findPosts(homeUrl: string, body: string, attempt: <T>(work: () =>
     }
   }
   const mapped = pages.flatMap((p) => (URL.canParse(p.url) ? [{ link: new URL(p.url), changed: p.changed }] : []));
-  mapped.filter((p) => isPost(p.link, site)).forEach((p) => add({ url: p.link.href, found: null }, p.changed));
+  mapped.filter((p) => isPost(p.link, site)).forEach((p) => add({ url: p.link.href, found: null }, p.changed, false));
 
   const listings = listingPages([...links, ...mapped.map((p) => p.link)], site);
   for (const listing of listings.sort((a, b) => a.length - b.length).slice(0, 4)) {
@@ -175,5 +175,8 @@ async function findPosts(homeUrl: string, body: string, attempt: <T>(work: () =>
 
   // Posts with a printed date come first. The sitemap's own date only helps to choose which posts to open.
   const order = (p: Post & { changed: string }) => p.found?.date ?? p.changed.slice(0, 10);
-  return { posts: [...posts.values()].sort((a, b) => order(b).localeCompare(order(a))), changelogs };
+  const newest = [...posts.values()].sort((a, b) => order(b).localeCompare(order(a)));
+  // Some sitemaps are full of undated help pages. When the first ones show no date, posts the site links to are next.
+  const [first, rest] = [newest.slice(0, DATED_POSTS), newest.slice(DATED_POSTS)];
+  return { posts: [...first, ...rest.filter((p) => p.linked), ...rest.filter((p) => !p.linked)], changelogs };
 }
