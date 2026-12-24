@@ -92,6 +92,7 @@ describe("titles", () => {
     expect(title("Kit - Acme - Tools for you")).toBe("Kit");
     expect(title("Acme")).toBeNull();
     expect(titleOf(load(`<meta property="og:title" content="Acme: tools"><h1>Real <b>title</b></h1>`), "Acme")).toBe("Real title");
+    expect(titleOf(load(`<h1><span>FBT:</span> a checked <i>first</i> draft</h1>`), "Acme")).toBe("FBT: a checked first draft");
   });
 });
 

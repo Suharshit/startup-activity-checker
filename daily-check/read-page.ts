@@ -30,14 +30,17 @@ export function parseDate(text: string): PageDate | null {
   return { date, precision: first.d ? "day" : "month" };
 }
 
-/** Text of an element with a space between blocks, so words from two blocks never join. */
+type Node = { type: string; name?: string; data?: string; children?: Node[] };
+
+/** Text of an element in reading order, with a space between blocks, so words from two blocks never join. */
 function textOf($: CheerioAPI, within: string | Cheerio<never>): string {
   const parts: string[] = [];
-  $(within as string).first().find("*").addBack().contents().each((_, node) => {
-    if (node.type === "text" && !["script", "style", "noscript", "template"].includes($(node.parent!).prop("tagName")?.toLowerCase() ?? "")) {
-      parts.push(node.data);
-    }
-  });
+  const walk = (node: Node) => {
+    if (node.type === "text") parts.push(node.data ?? "");
+    else if (!["script", "style", "noscript", "template"].includes(node.name ?? "")) node.children?.forEach(walk);
+  };
+  const [first] = $(within as string).first().toArray();
+  if (first) walk(first as Node);
   return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
@@ -50,7 +53,7 @@ export function titleOf($: CheerioAPI, startup: string): string | null {
   const full = heading || tidy($('meta[property="og:title"]').first().attr("content")) || tidy(textOf($, "h1")) || tidy($("title").first().text());
   // Everything from the site's own name onwards is dropped: "Kit | Blog | Acme" and "Kit - Acme - Tools for you".
   const parts = full.split(/(\s+[|–—·-]\s+)/);
-  const own = parts.findIndex((part, i) => i > 0 && i % 2 === 0 && (plain(part) === plain(startup) || /^blog$/i.test(part)));
+  const own = parts.findIndex((part, i) => i > 0 && i % 2 === 0 && (plain(part) === plain(startup) || /^(blog|my framer site)$/i.test(part)));
   const title = (own > 0 ? parts.slice(0, own - 1) : parts).join("");
   return title && title.length <= 300 && plain(title) !== plain(startup) ? title : null;
 }
