@@ -68,8 +68,7 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
     let next = 0;
     while (next < first.length && opened.filter((o) => o.date).length < DATED_POSTS) await open(first[next++]);
     if (!opened.some((o) => o.date && isRelease({ sourceUrl: o.post.url, title: titleOf(o.page, startup.name) }))) {
-      const words = (post: Post) => (new URL(post.url).pathname.split("/").filter(Boolean).at(-1) ?? "").replace(/[-_]+/g, " ");
-      const releases = posts.slice(next).filter((p) => isRelease({ sourceUrl: "", title: words(p) }));
+      const releases = posts.slice(next).filter((p) => isRelease({ sourceUrl: p.url, title: null }));
       for (const post of releases.slice(0, RELEASES_TO_OPEN)) await open(post);
     }
     result.postsRead = opened.length;

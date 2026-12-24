@@ -70,7 +70,7 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
         <dl className="divide-y divide-line border-y border-line">
           <Seen title="Founder last seen" fact={founderSeen} missing="No dated page naming a founder was found" />
           <Seen title="Company last active" fact={companyActive} missing="No dated company activity was found" />
-          {shipped && <Seen title="Last thing shipped" fact={shipped} missing="" />}
+          {shipped && <Seen title="Latest release we found" fact={shipped} missing="" />}
         </dl>
 
         {recent.length > 1 && (

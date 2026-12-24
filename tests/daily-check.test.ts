@@ -89,8 +89,9 @@ describe("titles", () => {
     const title = (text: string) => titleOf(load(`<title>${text}</title>`), "Acme");
     expect(title("Kit – a new tool | Acme")).toBe("Kit – a new tool");
     expect(title("Kit | Blog | Acme AI")).toBe("Kit");
+    expect(title("Kit - Acme - Tools for you")).toBe("Kit");
     expect(title("Acme")).toBeNull();
-    expect(titleOf(load(`<meta property="og:title" content="Best"><h1>Other</h1>`), "Acme")).toBe("Best");
+    expect(titleOf(load(`<meta property="og:title" content="Acme: tools"><h1>Real <b>title</b></h1>`), "Acme")).toBe("Real title");
   });
 });
 

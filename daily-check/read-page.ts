@@ -45,12 +45,13 @@ function textOf($: CheerioAPI, within: string | Cheerio<never>): string {
 export function titleOf($: CheerioAPI, startup: string): string | null {
   const tidy = (text: string | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
   const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  let title = tidy($('meta[property="og:title"]').first().attr("content")) || tidy($("h1").first().text()) || tidy($("title").first().text());
-  for (;;) {
-    const [, start, end] = /^(.*\S)\s+[|–—·-]\s+([^|–—·]+)$/.exec(title) ?? [];
-    if (!end || !(plain(end).startsWith(plain(startup)) || /^blog$/i.test(end))) break;
-    title = start;
-  }
+  // A single main heading is the surest. Some sites give every page the same hidden title.
+  const heading = $("h1").length === 1 ? tidy(textOf($, "h1")) : "";
+  const full = heading || tidy($('meta[property="og:title"]').first().attr("content")) || tidy(textOf($, "h1")) || tidy($("title").first().text());
+  // Everything from the site's own name onwards is dropped: "Kit | Blog | Acme" and "Kit - Acme - Tools for you".
+  const parts = full.split(/(\s+[|–—·-]\s+)/);
+  const own = parts.findIndex((part, i) => i > 0 && i % 2 === 0 && (plain(part) === plain(startup) || /^blog$/i.test(part)));
+  const title = (own > 0 ? parts.slice(0, own - 1) : parts).join("");
   return title && title.length <= 300 && plain(title) !== plain(startup) ? title : null;
 }
 

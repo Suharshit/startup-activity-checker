@@ -70,6 +70,7 @@ describe("releases and recent activity", () => {
       .toEqual([false, false, false, false, false]);
     expect(release(null, "https://www.npmjs.com/package/kit")).toBe(true);
     expect(release("Notes", "https://acme.com/changelog")).toBe(true);
+    expect(release("Pipelines land data", "https://acme.com/blog/kit-generally-available/")).toBe(true);
   });
   it("shows each page once, newest first, from the last 12 months", () => {
     const post = (id: number, over: Partial<Fact>) => fact({ id, type: "company_activity", sourceUrl: `https://acme.com/${id}`, ...over });
