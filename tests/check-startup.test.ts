@@ -57,6 +57,37 @@ it("doubts dates that a site sets by itself", async () => {
   expect(short((await check("https://two.ai/")).found)).toEqual(names.map(() => ["company_activity", null, "2026-12-23", "doubt"]));
 });
 
+it("doubts other dates from the week around a mass update, but not older ones", async () => {
+  const dates = { a: "2026-12-23", b: "2026-12-23", c: "2026-12-23", d: "2026-12-19", e: "2026-11-02" };
+  pages = {
+    "https://redated.ai/": Object.keys(dates).map((n) => `<a href="/blog/${n}">${n}</a>`).join(""),
+    ...Object.fromEntries(Object.entries(dates).map(([n, d]) => [`https://redated.ai/blog/${n}`, post(n, d)])),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  expect(short((await check("https://redated.ai/")).found).map((f) => f[3])).toEqual(["doubt", "doubt", "doubt", "doubt", "ok"]);
+});
+
+it("counts one post in several languages once", async () => {
+  pages = {
+    "https://regions.ai/": ["", "/us", "/intl"].map((r) => `<a href="${r}/blog/a">a</a>`).join(""),
+    ...Object.fromEntries(["", "/us", "/intl"].map((r) => [`https://regions.ai${r}/blog/a`, post("a", "2026-12-20")])),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  expect(short((await check("https://regions.ai/")).found)).toEqual([["company_activity", null, "2026-12-20", "ok"]]);
+});
+
+it("keeps looking past posts without a date, and lists them", async () => {
+  const names = ["a", "b", "c", "d", "e", "f", "g"];
+  pages = {
+    "https://undated.ai/": names.map((n) => `<a href="/post/${n}">${n}</a>`).join("") + `<a href="/research/en">Research</a>`,
+    ...Object.fromEntries(names.map((n) => [`https://undated.ai/post/${n}`, n === "g" ? post(n, "2026-12-20") : `<main>${n}</main>`])),
+    "https://www.ycombinator.com/companies/acme": active,
+  };
+  const result = await check("https://undated.ai/");
+  expect(result.undated).toHaveLength(6);
+  expect(short(result.found)).toEqual([["company_activity", null, "2026-12-20", "ok"]]);
+});
+
 it("doubts a page whose date has moved since it was saved", async () => {
   pages = {
     "https://three.ai/": `<a href="/blog/a">a</a>`,

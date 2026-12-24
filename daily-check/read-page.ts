@@ -84,7 +84,7 @@ function shortDates($: CheerioAPI, within: string): PageDate[] {
 export function publishedDate($: CheerioAPI): PageDate | null {
   const hidden = [
     ...structuredData($).map((item) => item.datePublished),
-    $('meta[property="article:published_time"]').attr("content"),
+    $('meta[property="article:published_time"], meta[name="article:published_time"]').attr("content"),
     $('meta[name="date"], meta[name="publish_date"], meta[name="publish-date"], meta[itemprop="datePublished"]').attr("content"),
     $('[itemprop="datePublished"]').attr("datetime"),
   ];
@@ -99,7 +99,8 @@ export function publishedDate($: CheerioAPI): PageDate | null {
   return stated ?? visible;
 }
 
-const LISTING = /\/(blogs?|news|newsroom|articles?|posts|resources|research|insights|changelog|updates|releases|release-notes|press|stories|journal|writing|case-studies|customer-stories)\/?$/i;
+// A listing may end with a language, such as /research/en.
+const LISTING = /\/(blogs?|news|newsroom|articles?|posts?|resources|research|insights|changelog|updates|releases|release-notes|press|stories|journal|writing|case-studies|customer-stories)(\/[a-z]{2}(-[a-z]{2})?)?\/?$/i;
 const NOT_A_POST = /\/(tags?|categor(y|ies)|authors?|page|feed|rss|search|topics?)(\/|$)|\.(xml|pdf|png|jpe?g|svg|webp|zip|mp4|css|js)$/i;
 const POST_QUERY = ["post", "p", "slug", "article"];
 
@@ -144,6 +145,13 @@ export function isPost(link: URL, site: URL): boolean {
   const parts = link.pathname.split("/").filter(Boolean);
   if (LISTING.test(link.pathname)) return POST_QUERY.some((key) => link.searchParams.has(key));
   return parts.length > 1 && parts.slice(0, -1).some((_, i) => LISTING.test(`/${parts[i]}`));
+}
+
+/** The same for every language or region of one post, such as /us/blog/a and /blog/a. */
+export function postKey(url: string): string {
+  const link = new URL(url);
+  const path = link.pathname.replace(/^\/(?:[a-z]{2}(?:-[a-z]{2})?|intl|global)(?=\/)/i, "").replace(/\/$/, "");
+  return host(link) + path + link.search;
 }
 
 /** The posts linked from a listing page, each with the date printed next to its link when there is one. */

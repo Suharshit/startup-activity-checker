@@ -3,21 +3,24 @@ import { load } from "cheerio";
 import type { Candidate } from "../src/lib/fact-rules.ts";
 import { CouldNotCheck, fetchPage, sitemaps } from "./fetch-page.ts";
 import {
-  feedLinks, founderOn, isChangelog, isPost, linksOn, listingPages, namesStartup, newestEntry, postsInFeed, postsOn,
+  feedLinks, founderOn, isChangelog, isPost, linksOn, listingPages, namesStartup, newestEntry, postKey, postsInFeed, postsOn,
   publishedDate, readYcPage, saysTheyLeft, sitemapEntries, type PageDate, type Post,
 } from "./read-page.ts";
 
 export type StartupToCheck = { slug: string; name: string; website: string | null; founders: string[] };
 export type Found = Candidate & { precision: PageDate["precision"] | null; summary: string };
-export type Result = { found: Found[]; siteRead: boolean; postsRead: number; errors: string[]; /** Something failed that we did not plan for. */ broke: boolean };
+export type Result = { found: Found[]; siteRead: boolean; postsRead: number; /** Posts that show no date we can read. */ undated: string[]; errors: string[]; /** Something failed that we did not plan for. */ broke: boolean };
 
-const POSTS_TO_OPEN = 6;
-/** This many posts with the same day suggests that the site sets the date by itself. */
-const SAME_DAY = 4;
+const DATED_POSTS = 6;
+const MOST_TO_OPEN = 12;
+/** This many posts with the same day suggests that the site puts new dates on old posts. */
+const SAME_DAY = 3;
+/** Its other dates from around that day are doubted too, because such an update can take a few days. */
+const DAYS_AROUND = 7;
 
 /** `savedDates` holds the date each page had when it was saved before. */
 export async function checkStartup(startup: StartupToCheck, today: string, savedDates: Map<string, string>): Promise<Result> {
-  const result: Result = { found: [], siteRead: false, postsRead: 0, errors: [], broke: false };
+  const result: Result = { found: [], siteRead: false, postsRead: 0, undated: [], errors: [], broke: false };
   const attempt = async <T>(work: () => Promise<T>): Promise<T | null> => {
     try {
       return await work();
@@ -47,7 +50,8 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
     for (const { found } of posts) if (found?.precision === "day") perDay.set(found.date, (perDay.get(found.date) ?? 0) + 1);
 
     const opened: { post: Post; date: PageDate | null; page: ReturnType<typeof load> }[] = [];
-    for (const post of posts.slice(0, POSTS_TO_OPEN)) {
+    for (const post of posts.slice(0, MOST_TO_OPEN)) {
+      if (opened.filter((o) => o.date).length >= DATED_POSTS) break;
       const page = await attempt(() => fetchPage(post.url));
       if (!page) continue;
       const $ = load(page.body);
@@ -58,13 +62,16 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
       opened.push({ post: { ...post, url: page.url }, date, page: $ });
     }
     result.postsRead = opened.length;
+    result.undated = opened.filter((o) => !o.date).map((o) => o.post.url);
+    const updateDays = [...perDay].filter(([, count]) => count >= SAME_DAY).map(([day]) => Date.parse(day));
+    const nearUpdate = (day: string) => updateDays.some((u) => Math.abs(u - Date.parse(day)) <= DAYS_AROUND * 86_400_000);
 
     for (const { post, date, page } of opened) {
       if (!date) continue;
       const before = savedDates.get(post.url);
       const dateDoubt =
-        date.precision === "day" && perDay.get(date.date)! >= SAME_DAY
-          ? "The date may be set automatically: several posts share it"
+        date.precision === "day" && nearUpdate(date.date)
+          ? "The date may be set automatically: several posts share it or were dated within a week of it"
           : before && before < date.date
             ? "The date on this page has moved since it was first saved"
             : undefined;
@@ -119,8 +126,9 @@ async function findPosts(homeUrl: string, body: string, attempt: <T>(work: () =>
   const links = linksOn($home, homeUrl);
   const posts = new Map<string, Post & { changed: string }>();
   const add = (post: Post, changed = "") => {
-    const known = posts.get(post.url);
-    posts.set(post.url, { url: post.url, found: known?.found ?? post.found, changed: known?.changed || changed });
+    const id = postKey(post.url);
+    const known = posts.get(id);
+    posts.set(id, { url: known?.url ?? post.url, found: known?.found ?? post.found, changed: known?.changed || changed });
   };
   const changelogs: { url: string; date: PageDate }[] = [];
   const feeds = new Set(feedLinks($home, homeUrl));

@@ -1,7 +1,7 @@
 // The daily check. By default it only prints what it would save. Add --save to write to the database.
 import { appendFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { decideFacts, type Decision } from "../src/lib/fact-rules.ts";
+import { decideFacts, isImportant, type Decision } from "../src/lib/fact-rules.ts";
 import { checkStartup, type Found, type Result } from "./check-startup.ts";
 import { datesByPage, knownFrom, type SavedFact } from "./known.ts";
 
@@ -102,8 +102,14 @@ function report() {
     lines.push(`## ${row.name}: ${result.siteRead ? `${result.postsRead} posts read` : "could not check the site"}`);
     result.found.forEach((f, i) => {
       const { status, reason } = decisions[i];
+      // The log is public, so a claim that someone left or a company closed is not printed until it is proven.
+      if (status !== "used" && isImportant(f.type) && reason !== "This change is already known") {
+        lines.push("- leave out one unproven change (details are not printed)");
+        return;
+      }
       lines.push(`- ${status === "used" ? "**USE**" : "leave out"} ${f.pageDate ?? "no date"} ${f.type}${f.founder ? ` (${f.founder})` : ""}: ${f.summary}. ${f.sourceUrl} [${reason}]`);
     });
+    result.undated.forEach((u) => lines.push(`- no date found on ${u}`));
     result.errors.forEach((e) => lines.push(`- could not check ${e}`));
     lines.push("");
   }
