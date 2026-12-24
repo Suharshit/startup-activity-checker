@@ -79,7 +79,7 @@ function structuredData($: CheerioAPI): Record<string, unknown>[] {
 }
 
 /** A short piece of text that is only a date, such as "By Ada, 17 December 2026". Dates inside sentences are not used. */
-function shortDates($: CheerioAPI, within: string): PageDate[] {
+function shortDates($: CheerioAPI, within: string, skip: (el: never) => boolean = () => false): PageDate[] {
   const dates: PageDate[] = [];
   $(within).first().find("*").each((_, el) => {
     const element = $(el);
@@ -88,17 +88,30 @@ function shortDates($: CheerioAPI, within: string): PageDate[] {
     const text = textOf($, element as never);
     if (text.length > 0 && text.length <= 45) {
       const date = parseDate(text);
-      if (date) dates.push(date);
+      if (date && !skip(el as never)) dates.push(date);
     }
   });
   return dates;
+}
+
+/** Whether a date on a post's page sits in a box about another post, such as one under "Read next". */
+function besideAnotherPost($: CheerioAPI, el: never, within: string, pageUrl: string): boolean {
+  const page = new URL(pageUrl);
+  const whole = $(within).first();
+  for (let box: Cheerio<never> = $(el); box.length > 0 && !box.is(whole as never); box = box.parent() as never) {
+    // The box that holds the page's main heading is about this post.
+    if (box.find("h1").length > 0) return false;
+    const links = box.find("a[href]").addBack("a[href]").toArray().map((a) => resolve($(a).attr("href")!, pageUrl));
+    if (links.some((link) => link && isPost(link, page) && postKey(link.href) !== postKey(pageUrl))) return true;
+  }
+  return false;
 }
 
 /**
  * The day a post says it was published. When its hidden data and its visible date differ, the older one is used,
  * because some sites reset one of them each time the page is built.
  */
-export function publishedDate($: CheerioAPI): PageDate | null {
+export function publishedDate($: CheerioAPI, pageUrl: string): PageDate | null {
   const hidden = [
     ...structuredData($).map((item) => item.datePublished),
     $('meta[property="article:published_time"], meta[name="article:published_time"]').attr("content"),
@@ -107,7 +120,9 @@ export function publishedDate($: CheerioAPI): PageDate | null {
   ];
   const main = $("article").length === 1 ? "article" : $("main").length > 0 ? "main" : "body";
   const stated = hidden.map((d) => (typeof d === "string" ? parseDate(d) : null)).find(Boolean) ?? null;
-  const visible = parseDate($(main).first().find("time[datetime]").first().attr("datetime") ?? "") ?? shortDates($, main)[0] ?? null;
+  const skip = (el: never) => besideAnotherPost($, el, main, pageUrl);
+  const time = $(main).first().find("time[datetime]").toArray().find((el) => !skip(el as never));
+  const visible = parseDate($(time).attr("datetime") ?? "") ?? shortDates($, main, skip)[0] ?? null;
   if (stated && visible) {
     // "December 2026" does not disagree with "17 December 2026".
     if (visible.precision === "month" && stated.date.startsWith(visible.date.slice(0, 7))) return stated;

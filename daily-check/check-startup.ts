@@ -58,7 +58,7 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
       const page = await attempt(() => fetchPage(post.url));
       if (!page) return;
       const $ = load(page.body);
-      const own = publishedDate($);
+      const own = publishedDate($, page.url);
       // The older of the two, for the same reason as inside publishedDate.
       const date = own && post.found ? (post.found.date < own.date && post.found.precision === "day" ? post.found : own) : (own ?? post.found ?? dateInAddress(page.url));
       if (!post.found && date?.precision === "day") perDay.set(date.date, (perDay.get(date.date) ?? 0) + 1);

@@ -7,9 +7,16 @@ import {
 } from "../daily-check/read-page";
 
 const site = new URL("https://www.acme.com/");
-const dateOf = (html: string) => publishedDate(load(html))?.date ?? null;
+const dateOf = (html: string) => publishedDate(load(html), "https://www.acme.com/blog/a")?.date ?? null;
 
 describe("reading dates", () => {
+  it("ignores the date of another post shown on the page", () => {
+    const next = '<section><h2>Read next</h2><a href="/blog/b"><h3>B</h3><p>16 September 2026</p></a></section>';
+    const card = '<div><time datetime="2026-09-16">16 Sep</time><h3><a href="/blog/b">B</a></h3></div>';
+    expect(dateOf(`<main><h1>A</h1><p>Text</p>${next}${card}</main>`)).toBeNull();
+    expect(dateOf(`<main><header><h1>A</h1><p>30 October 2026</p></header>${next}</main>`)).toBe("2026-10-30");
+    expect(dateOf(`<main><a href="/blog/a">Share</a><p>30 October 2026</p>${next}</main>`)).toBe("2026-10-30");
+  });
   it("reads the ways sites write a date", () => {
     for (const text of ["2026-12-17T23:30:00-08:00", "December 17, 2026", "Dec 17 2026", "17th December 2026", "Thu, 17 Dec 2026 10:00:00 GMT"]) {
       expect(parseDate(text)).toEqual({ date: "2026-12-17", precision: "day" });
