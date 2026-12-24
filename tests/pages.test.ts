@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import type { Fact } from "../src/lib/data";
+import { currentNotices } from "../src/lib/notices";
+import { searchByName } from "../src/lib/search";
+import { formatDate, siteName } from "../src/lib/wording";
+
+describe("search", () => {
+  const items = ["Liquid Compute", "Efficient Computation Inc.", "Coupl", "goodfin"].map((name) => ({ name }));
+  const names = (search: string) => searchByName(items, search).map((i) => i.name);
+
+  it("ignores case, spaces and punctuation", () => {
+    expect(names("LIQUIDcompute")).toEqual(["Liquid Compute"]);
+    expect(names("Good Fin")).toEqual(["goodfin"]);
+  });
+  it("puts names that start with the search first", () => {
+    expect(names("co")).toEqual(["Coupl", "Efficient Computation Inc.", "Liquid Compute"]);
+  });
+  it("finds nothing for an empty search", () => {
+    expect(names("  .")).toEqual([]);
+  });
+});
+
+describe("dates", () => {
+  it("shows only what the source gave", () => {
+    expect(formatDate("2026-12-01")).toBe("1 December 2026");
+    expect(formatDate("2026-12-01", "month")).toBe("December 2026");
+    expect(formatDate("2026-01-01", "year")).toBe("2026");
+  });
+  it("shows a short site name", () => {
+    expect(siteName("https://www.labric.co/blog")).toBe("labric.co");
+  });
+});
+
+describe("notices", () => {
+  const fact = (over: Partial<Fact>): Fact => ({
+    id: 1, type: "founder_moved", founderId: 1, founder: "Ada One", summary: "", sourceUrl: "https://example.com",
+    date: "2026-11-01", precision: "day", checkedOn: "2026-12-24", ...over,
+  });
+  const seen = (over: Partial<Fact>) => fact({ id: 2, type: "founder_seen", ...over });
+
+  it("drops a move once that founder is seen in their role again", () => {
+    expect(currentNotices([fact({}), seen({ date: "2026-10-01" })])).toHaveLength(1);
+    expect(currentNotices([fact({}), seen({ date: "2026-12-01", founderId: 2 })])).toHaveLength(1);
+    expect(currentNotices([fact({}), seen({ date: "2026-12-01" })])).toHaveLength(0);
+  });
+  it("uses the day it was checked when the page has no date", () => {
+    expect(currentNotices([fact({ date: null, precision: null }), seen({ date: "2026-12-01" })])).toHaveLength(1);
+  });
+  it("keeps shutdowns and leaves out ordinary facts", () => {
+    expect(currentNotices([fact({ type: "shutdown" }), seen({}), fact({ type: "company_activity" })])).toHaveLength(1);
+  });
+});

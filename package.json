@@ -1,5 +1,5 @@
 {
-  "name": "startup-activity-checker",
+  "name": "still-plugged",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,13 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "seed:build": "node scripts/build-seed.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

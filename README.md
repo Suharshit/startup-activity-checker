@@ -1,7 +1,6 @@
-# Startup activity checker
+# Still Plugged
 
 Look up an early-stage startup and see whether it is still active, with a dated source for every claim.
-The name is a working title.
 
 Built with Next.js, PostgreSQL on Supabase, and Vercel.
 

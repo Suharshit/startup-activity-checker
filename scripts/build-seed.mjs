@@ -18,7 +18,7 @@ for (const fact of facts) {
 }
 
 const startupRows = startups.map((s) =>
-  `  (${[number(s.yc_id), text(s.slug), text(s.name), text(s.website), text(s.yc_batch), text(s.yc_status), number(s.team_size), "true"].join(", ")})`);
+  `  (${[number(s.yc_id), text(s.slug), text(s.name), text(s.website), text(s.yc_batch), text(s.yc_status), number(s.team_size), "true", text(s.last_checked_on)].join(", ")})`);
 const founderRows = startups.flatMap((s) =>
   s.founders.map((f) => `  (${[text(s.slug), text(f.name), text(f.role)].join(", ")})`));
 
@@ -35,7 +35,7 @@ const factRows = facts.map((f) => {
 
 writeFileSync("supabase/seed.sql", `-- Built by scripts/build-seed.mjs. Edit the files in data/ instead.
 -- Safe to run twice: existing rows are kept.
-insert into public.startups (yc_id, slug, name, website, yc_batch, yc_status, team_size, published) values
+insert into public.startups (yc_id, slug, name, website, yc_batch, yc_status, team_size, published, last_checked_on) values
 ${startupRows.join(",\n")}
 on conflict (slug) do nothing;
 
