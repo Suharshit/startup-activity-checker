@@ -21,10 +21,10 @@ it("gives the startups the labels that follow from the facts found by hand", asy
     active_now: ["abhi", "agentmail", "cargo", "combinely", "goodfin", "helonic", "labric", "liquid-compute",
       "lua-global-inc", "madethis", "million", "mixy", "propexo", "webiny", "wild-moose"],
     founder_moved: ["givefront"],
-    seen_past_year: ["apolink", "boundary", "coupl", "edexia", "evidence", "gecko-security", "pinch", "silimate"],
+    seen_past_year: ["apolink", "boundary", "codevisor", "coupl", "edexia", "evidence", "gecko-security", "pinch", "silimate"],
     // Most of these get newer facts from the daily check.
     no_recent_activity: ["alder", "attimet", "automorphic", "autosana", "avelian-health", "averyiq", "awen", "berry",
-      "carousel-technologies", "clarm", "codevisor", "cone", "contour", "delfino-ai", "efficient-computation-inc",
+      "carousel-technologies", "clarm", "cone", "contour", "delfino-ai", "efficient-computation-inc",
       "embedded-labs", "eugit-therapeutics", "icepanel", "integuru", "kite", "pandasai", "recover", "solum-health",
       "starling", "taloflow", "tiny"],
   });

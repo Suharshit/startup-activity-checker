@@ -10,7 +10,7 @@ Built with Next.js, PostgreSQL on Supabase, and Vercel.
 | --- | --- |
 | Active now | The company or a named founder did something public in the last 60 days |
 | Founder moved | A used fact shows a founder in a new role, and that founder has not been seen here since |
-| Seen in the past year | A founder was named in their role in the last 12 months |
+| Seen in the past year | The company or a founder did something public in the last 12 months |
 | No recent activity found | None of the above |
 
 The first label that fits is shown. Labels are never typed by hand: the database function

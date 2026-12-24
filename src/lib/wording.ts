@@ -12,7 +12,7 @@ export const LABELS: Record<Label, { name: string; meaning: string }> = {
   },
   seen_past_year: {
     name: "Seen in the past year",
-    meaning: "A founder was named in their role in the last 12 months. We found nothing from the last 60 days.",
+    meaning: "The company or a founder did something public in the last 12 months. We found nothing from the last 60 days.",
   },
   no_recent_activity: {
     name: "No recent activity found",

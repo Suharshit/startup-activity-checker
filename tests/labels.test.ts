@@ -48,7 +48,7 @@ describe("labels", () => {
   it("is active now up to and including 60 days", async () => {
     await addFact({ type: "company_activity", date: "2026-10-25" });
     expect(await labelOn("2026-12-24")).toBe("active_now");
-    expect(await labelOn("2026-12-25")).toBe("no_recent_activity");
+    expect(await labelOn("2026-12-25")).toBe("seen_past_year");
   });
 
   it("counts a founder seen in the last 60 days as active now", async () => {
@@ -58,6 +58,12 @@ describe("labels", () => {
 
   it("falls back to seen in the past year for a founder, up to 12 months", async () => {
     await addFact({ type: "founder_seen", date: "2025-12-24", founder: 1 });
+    expect(await labelOn("2026-12-24")).toBe("seen_past_year");
+    expect(await labelOn("2026-12-25")).toBe("no_recent_activity");
+  });
+
+  it("falls back to seen in the past year for the company, up to 12 months", async () => {
+    await addFact({ type: "company_activity", date: "2025-12-24" });
     expect(await labelOn("2026-12-24")).toBe("seen_past_year");
     expect(await labelOn("2026-12-25")).toBe("no_recent_activity");
   });
@@ -144,7 +150,7 @@ describe("label history", () => {
     const { rows } = await db.query("select startup_id, label from public.label_history order by changed_on");
     expect(rows).toEqual([
       { startup_id: 1, label: "active_now" },
-      { startup_id: 1, label: "no_recent_activity" },
+      { startup_id: 1, label: "seen_past_year" },
     ]);
   });
 });
