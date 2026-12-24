@@ -491,8 +491,8 @@
     "summary": "Version 3.0.0 of pandasai released on PyPI",
     "source": "https://pypi.org/project/pandasai/",
     "checked": "2026-12-24",
-    "status": "used",
-    "reason": "Sets the date the company was last active"
+    "status": "older",
+    "reason": "Not newer than a company fact already in use"
   },
   {
     "startup": "evidence",
@@ -515,5 +515,49 @@
     "checked": "2026-12-24",
     "status": "used",
     "reason": "Sets the date a founder was last seen"
+  },
+  {
+    "startup": "averyiq",
+    "founder": null,
+    "type": "company_activity",
+    "date": "2026-12-16",
+    "summary": "Android app updated on Google Play",
+    "source": "https://play.google.com/store/apps/details?id=com.averyiq.crm",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date the company was last active"
+  },
+  {
+    "startup": "recover",
+    "founder": "Nick Gulino",
+    "type": "founder_seen",
+    "date": "2026-11-10",
+    "summary": "Newspaper names Nick Gulino as CEO and founder of Recover",
+    "source": "https://www.theunion.com/news/hope-for-those-suffering-from-mental-health-substance-use-issues/article_201e3769-d822-4272-8605-0965c4c39753.html",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date a founder was last seen"
+  },
+  {
+    "startup": "efficient-computation-inc",
+    "founder": null,
+    "type": "company_activity",
+    "date": "2026-09-29",
+    "summary": "Research paper linked from the company homepage",
+    "source": "https://arxiv.org/abs/2609.36783",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date the company was last active"
+  },
+  {
+    "startup": "pandasai",
+    "founder": null,
+    "type": "company_activity",
+    "date": "2026-01-14",
+    "summary": "Post published on the company blog",
+    "source": "https://blog.pandas-ai.com/",
+    "checked": "2026-12-24",
+    "status": "used",
+    "reason": "Sets the date the company was last active"
   }
 ]
