@@ -22,6 +22,13 @@ and neither does a founder who has left. If one founder leaves a startup that is
 `record_label_changes()` saves a row in `label_history` whenever a label changes. Keep that history: it cannot be
 rebuilt later.
 
+## Which facts go in
+
+`src/lib/fact-rules.ts` decides, with no manual review. A fact must be dated, name the right startup and founder, and
+change the answer. Directories and jobs pages do not count, because they repeat other sources. An important change
+(founder moved, shutdown, sale, new name) needs a page from someone directly involved, or two independent sites.
+Facts that fail are saved with the reason.
+
 ## Data
 
 - `data/startups.json` and `data/facts.json`: the first 30 startups, checked on 24 December 2026.
