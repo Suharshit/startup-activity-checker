@@ -60,7 +60,8 @@ export default async function StartupPage({ params }: PageProps<"/startup/[slug]
             <ul className="mt-1.5 space-y-3">
               {notices.map((fact) => (
                 <li key={fact.id}>
-                  {fact.summary}. <Source fact={fact} />
+                  {fact.summary}
+                  {fact.date && <> ({formatDate(fact.date, fact.precision ?? "day")})</>}. <Source fact={fact} />
                 </li>
               ))}
             </ul>
