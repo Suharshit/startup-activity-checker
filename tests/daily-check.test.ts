@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { robotsRules } from "../daily-check/fetch-page";
 import { datesByPage, knownFrom, type SavedFact } from "../daily-check/known";
 import {
-  founderOn, isPost, listingPages, newestEntry, onSite, parseDate, postsInFeed, postsOn, publishedDate, saysTheyLeft, sitemapEntries, titleOf,
+  dateInAddress, founderOn, isPost, listingPages, newestEntry, onSite, parseDate, postsInFeed, postsOn, publishedDate, saysTheyLeft, sitemapEntries, titleOf,
 } from "../daily-check/read-page";
 
 const site = new URL("https://www.acme.com/");
@@ -57,6 +57,11 @@ describe("finding posts", () => {
     const $ = load(`<main><a href="/news/">News</a><a href="/our-company/">Us</a><a href="/2026/08/27/a/">A</a></main>`);
     expect(postsOn($, "https://wp2.acme.com/news/", site).map((p) => p.url)).toEqual(["https://wp2.acme.com/2026/08/27/a/"]);
     expect(postsOn($, "https://blog.acme.com/", site).map((p) => p.url)).toContain("https://blog.acme.com/our-company/");
+  });
+  it("reads the day a post is filed under", () => {
+    expect(dateInAddress("https://acme.com/2026/08/27/a/")).toEqual({ date: "2026-08-27", precision: "day" });
+    expect(dateInAddress("https://acme.com/blog/2026-ideas")).toBeNull();
+    expect(dateInAddress("https://acme.com/2026/99/99/a")).toBeNull();
   });
   it("reads feeds, sitemaps and one-page changelogs", () => {
     const rss = `<rss><channel><item><link>https://www.acme.com/blog/a</link><pubDate>Thu, 17 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>`;

@@ -167,6 +167,12 @@ export function isPost(link: URL, site: URL): boolean {
   return parts.length > 1 && parts.slice(0, -1).some((_, i) => LISTING.test(`/${parts[i]}`));
 }
 
+/** The day in an address such as /2026/08/27/a, where the site files each post under the day it was published. */
+export function dateInAddress(url: string): PageDate | null {
+  const found = /^\/(20\d\d)\/(\d\d)\/(\d\d)\/[^/]+\/?$/.exec(new URL(url).pathname);
+  return found ? parseDate(`${found[1]}-${found[2]}-${found[3]}`) : null;
+}
+
 /** The same for every language or region of one post, such as /us/blog/a and /blog/a. */
 export function postKey(url: string): string {
   const link = new URL(url);

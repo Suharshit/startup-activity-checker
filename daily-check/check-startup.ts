@@ -4,7 +4,7 @@ import { isRelease } from "../src/lib/activity.ts";
 import type { Candidate } from "../src/lib/fact-rules.ts";
 import { CouldNotCheck, fetchPage, sitemaps } from "./fetch-page.ts";
 import {
-  feedLinks, founderOn, isChangelog, isPost, linksOn, listingPages, namesStartup, newestEntry, postKey, postsInFeed, postsOn,
+  dateInAddress, feedLinks, founderOn, isChangelog, isPost, linksOn, listingPages, namesStartup, newestEntry, postKey, postsInFeed, postsOn,
   publishedDate, readYcPage, saysTheyLeft, sitemapEntries, titleOf, type PageDate, type Post,
 } from "./read-page.ts";
 import { isReleasePage, newestRelease } from "./releases.ts";
@@ -60,7 +60,7 @@ export async function checkStartup(startup: StartupToCheck, today: string, saved
       const $ = load(page.body);
       const own = publishedDate($);
       // The older of the two, for the same reason as inside publishedDate.
-      const date = own && post.found ? (post.found.date < own.date && post.found.precision === "day" ? post.found : own) : (own ?? post.found);
+      const date = own && post.found ? (post.found.date < own.date && post.found.precision === "day" ? post.found : own) : (own ?? post.found ?? dateInAddress(page.url));
       if (!post.found && date?.precision === "day") perDay.set(date.date, (perDay.get(date.date) ?? 0) + 1);
       opened.push({ post: { ...post, url: page.url }, date, page: $ });
     };
