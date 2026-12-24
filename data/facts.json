@@ -403,7 +403,7 @@
     "summary": "YC profile describes Cambree Bernkopf as previously a co-founder of MadeThis, now running Bernie Studios",
     "source": "https://www.ycombinator.com/companies/madethis",
     "checked": "2026-12-24",
-    "status": "left_out",
-    "reason": "Waiting for a decision on how to show one co-founder leaving an active startup"
+    "status": "used",
+    "reason": "Shown as a notice: the founder's own profile says they have left"
   }
 ]

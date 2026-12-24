@@ -70,9 +70,21 @@ describe("labels", () => {
     expect(await labelOn()).toBe("active_now");
   });
 
-  it("shows founder moved before everything else", async () => {
+  it("stays active now when one founder leaves a startup that is still active", async () => {
     await addFact({ type: "company_activity", date: "2026-12-20" });
     await addFact({ type: "founder_moved", date: "2026-11-01", founder: 1 });
+    expect(await labelOn()).toBe("active_now");
+  });
+
+  it("shows founder moved when nothing else happened in the last 60 days", async () => {
+    await addFact({ type: "company_activity", date: "2026-08-01" });
+    await addFact({ type: "founder_moved", date: "2026-11-01", founder: 1 });
+    expect(await labelOn()).toBe("founder_moved");
+  });
+
+  it("does not count a founder who left as a sign of activity", async () => {
+    await addFact({ type: "founder_seen", date: "2026-12-01", founder: 1 });
+    await addFact({ type: "founder_moved", date: "2026-12-20", founder: 1 });
     expect(await labelOn()).toBe("founder_moved");
   });
 
@@ -82,9 +94,9 @@ describe("labels", () => {
     expect(await labelOn()).toBe("active_now");
   });
 
-  it("keeps founder moved when only a co-founder was seen later", async () => {
-    await addFact({ type: "founder_moved", date: "2026-11-01", founder: 1 });
-    await addFact({ type: "founder_seen", date: "2026-12-01", founder: 2 });
+  it("keeps founder moved when a co-founder was seen more than 60 days ago", async () => {
+    await addFact({ type: "founder_moved", date: "2026-09-01", founder: 1 });
+    await addFact({ type: "founder_seen", date: "2026-10-01", founder: 2 });
     expect(await labelOn()).toBe("founder_moved");
   });
 

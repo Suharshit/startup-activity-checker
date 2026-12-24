@@ -138,7 +138,7 @@ from (values
   ('cone', null, 'company_activity', 'Blog posts show 23 December 2026', 'https://getcone.io/blog/cpa-workflow-software', '2026-12-23', 'day', '2026-12-24', 'left_out', 'The date may be set automatically: another post with the same date still talks about 2025'),
   ('recover', 'Nick Gulino', 'founder_seen', 'Directory lists Nick Gulino as CEO since 2021', 'https://theorg.com/org/recover/org-chart/nick-gulino', null, null, '2026-12-24', 'left_out', 'The page has no date and is marked unverified'),
   ('contour', null, 'founder_seen', 'About page names both co-founders', 'https://trycontour.com/about', null, null, '2026-12-24', 'left_out', 'The page has no date'),
-  ('madethis', 'Cambree Bernkopf', 'founder_moved', 'YC profile describes Cambree Bernkopf as previously a co-founder of MadeThis, now running Bernie Studios', 'https://www.ycombinator.com/companies/madethis', null, null, '2026-12-24', 'left_out', 'Waiting for a decision on how to show one co-founder leaving an active startup')
+  ('madethis', 'Cambree Bernkopf', 'founder_moved', 'YC profile describes Cambree Bernkopf as previously a co-founder of MadeThis, now running Bernie Studios', 'https://www.ycombinator.com/companies/madethis', null, null, '2026-12-24', 'used', 'Shown as a notice: the founder''s own profile says they have left')
 ) as v (slug, founder, type, summary, source_url, page_date, date_precision, checked_on, status, reason)
 join public.startups s on s.slug = v.slug
 left join public.founders f on f.startup_id = s.id and f.name = v.founder

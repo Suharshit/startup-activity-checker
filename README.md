@@ -9,13 +9,15 @@ Built with Next.js, PostgreSQL on Supabase, and Vercel.
 
 | Label | Rule |
 | --- | --- |
-| Founder moved | A used fact shows a founder in a new role, and that founder has not been seen here since |
 | Active now | The company or a named founder did something public in the last 60 days |
+| Founder moved | A used fact shows a founder in a new role, and that founder has not been seen here since |
 | Seen in the past year | A founder was named in their role in the last 12 months |
 | No recent activity found | None of the above |
 
 The first label that fits is shown. Labels are never typed by hand: the database function
-`startup_status_on(date)` works them out from the `facts` table. Activity from before a shutdown does not count.
+`startup_status_on(date)` works them out from the `facts` table. Activity from before a shutdown does not count,
+and neither does a founder who has left. If one founder leaves a startup that is still active, the label stays
+"Active now" and the move is shown as a notice at the top of the page.
 
 `record_label_changes()` saves a row in `label_history` whenever a label changes. Keep that history: it cannot be
 rebuilt later.
