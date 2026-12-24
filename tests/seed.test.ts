@@ -18,14 +18,14 @@ it("gives the startups the labels that follow from the facts found by hand", asy
      group by st.label order by st.label`,
   );
   expect(Object.fromEntries(rows.map((r) => [r.label, r.slugs]))).toEqual({
-    active_now: ["abhi", "agentmail", "cargo", "combinely", "goodfin", "helonic", "labric", "liquid-compute",
-      "lua-global-inc", "madethis", "million", "mixy", "propexo", "webiny", "wild-moose"],
+    active_now: ["abhi", "agentmail", "averyiq", "cargo", "combinely", "goodfin", "helonic", "labric", "liquid-compute",
+      "lua-global-inc", "madethis", "million", "mixy", "propexo", "recover", "webiny", "wild-moose"],
     founder_moved: ["givefront"],
-    seen_past_year: ["apolink", "boundary", "codevisor", "coupl", "edexia", "evidence", "gecko-security", "pinch", "silimate"],
+    seen_past_year: ["apolink", "boundary", "codevisor", "coupl", "edexia", "efficient-computation-inc", "evidence", "gecko-security", "pandasai", "pinch", "silimate"],
     // Most of these get newer facts from the daily check.
-    no_recent_activity: ["alder", "attimet", "automorphic", "autosana", "avelian-health", "averyiq", "awen", "berry",
-      "carousel-technologies", "clarm", "cone", "contour", "delfino-ai", "efficient-computation-inc",
-      "embedded-labs", "eugit-therapeutics", "icepanel", "integuru", "kite", "pandasai", "recover", "solum-health",
+    no_recent_activity: ["alder", "attimet", "automorphic", "autosana", "avelian-health", "awen", "berry",
+      "carousel-technologies", "clarm", "cone", "contour", "delfino-ai",
+      "embedded-labs", "eugit-therapeutics", "icepanel", "integuru", "kite", "solum-health",
       "starling", "taloflow", "tiny"],
   });
   expect((await db.query("select 1 from public.facts")).rows).toHaveLength(
